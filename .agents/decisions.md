@@ -14,7 +14,27 @@
 - Sync: `updated_min` search filter (`best_effort`). Deletes via `vis_state` (deleted) on list with a filter.
 - Reports: native profit and loss, balance sheet, trial balance, general ledger, aging (the aging API is labelled
   alpha). Company home currency and fiscal year start are not stated in the docs; settle in the milestone.
-- Limits: not published. Start with 60 per minute and 4 concurrent per account, marked as a guess in a comment
-  beside the value.
-- Unsettled: rate limit numbers; access token lifetime; invoice status as integer or string; expense status values.
+- Limits: the pages give no number. The headers of real answers do (2026-12-25): 600 calls for most addresses and 100 for
+  the reports of the ledger, in a fixed window of 60 seconds. `retry-after` is in every answer and counts the seconds to
+  the end of the window.
+- The company of a connection is the `account_id`. The sign-in keeps the `business_uuid` in the attributes of the company,
+  since the ledger is under that id.
 
+## Settled by real calls, 2026-12-24 and 2026-12-25
+
+- The company comes from `GET systems/systems/{account_id}`: home currency, the month and day the financial year ends, and
+  an IANA time zone. None of the pages read describes it.
+- An access token lasts 12 hours. A refresh works without `redirect_uri` and gives a new refresh token.
+- The list of accounts has 5 types. The sub types seen: Cash & Bank, Current Asset, Property, Plant, and Equipment,
+  Current Liability, Equity, Income, Cost of Goods Sold, Operating Expense.
+- An unknown id answers 404. The errors are in `response.errors[]`, with `errno`, `field` and `message`.
+- Invoice `status` is a whole number.
+- The profit and loss has the ids of its accounts with `group_by_account=true`, on both bases. The balance sheet has none.
+
+## Not settled
+
+- The time zone of `updated` and `created_at`. Until it is known, no record has times and no list asks for changes.
+- Which scope the chart of accounts needs, and whether the sign-in address takes `scope`.
+- `vis_state`: a real account shows 0 and 2. That 1 is a deleted record comes from the research notes alone; the page is
+  to be opened again before a write uses it.
+- The full list of account sub types, and the values of the status of an expense.

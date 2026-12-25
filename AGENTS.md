@@ -4,7 +4,7 @@ The FreshBooks connector of Billfold, published to npm as `@billfold/freshbooks`
 https://bluerival.com/oss/billfold/freshbooks. The core is https://github.com/BlueRival/billfold, published as
 `@billfold/server`; its `.agents/` folder holds the design, the connector contract and the unified model.
 
-The connector is not built yet. The table says where each part goes.
+The connector is in work. The table says where each part goes; parts that are not there yet have an issue.
 
 ## What is where
 
@@ -12,7 +12,7 @@ The connector is not built yet. The table says where each part goes.
 |---|---|
 | `src/index.ts` | `freshbooks`, the one export: the `Connector` interface of core |
 | `src/auth.ts`, `src/scopes.ts`, `src/options.ts` | Sign-in, the scopes it asks for, and the settings of the app |
-| `src/<version>` | The adapter for one version of the API: one file per record type, and `map/` for the mappings |
+| `src/2023-09-25` | The adapter for one version of the API: one file per record type, and `map/` for the mappings |
 | `test` | Unit tests, the contract suite of core on `test/fixtures`, and one test through `connect` |
 | `test/live` | The client suite of core, and more checks, against a FreshBooks test account |
 | `test/real` | A run of the packed package |

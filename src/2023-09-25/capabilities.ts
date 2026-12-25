@@ -1,0 +1,76 @@
+// What this adapter can do with each type of record, in the unified model's terms.
+// Every record is read only for now. The reasons for each field are in the header of its handler.
+
+import type { FieldCapability } from '@billfold/server';
+
+const READ = {
+  read: true,
+  create: 'unsupported',
+  update: 'unsupported',
+} as const;
+
+const UNREAD = { ...READ, read: false } as const;
+
+/** Fields that are read and never written, apart from those that are never filled. */
+function readOnly(
+  read: readonly string[],
+  unread: readonly string[],
+): Readonly<Record<string, FieldCapability>> {
+  return Object.fromEntries([
+    ...read.map((name): [string, FieldCapability] => [name, READ]),
+    ...unread.map((name): [string, FieldCapability] => [name, UNREAD]),
+  ]);
+}
+
+// No list can ask for what changed yet: the time zone of FreshBooks' times is not known.
+const READS = {
+  createModes: [],
+  modifiedSince: 'none',
+  optimisticConcurrency: false,
+} as const;
+
+const TIMES = ['version', 'createdAt', 'updatedAt'] as const;
+
+export const ACCOUNT = {
+  ...READS,
+  fields: readOnly(
+    ['id', 'status', 'code', 'name', 'type', 'currency', 'parentId'],
+    [...TIMES, 'description', 'taxRateId'],
+  ),
+} as const;
+
+export const ITEM = {
+  ...READS,
+  fields: readOnly(
+    [
+      'id',
+      'status',
+      'name',
+      'code',
+      'description',
+      'type',
+      'sales',
+      'sales.unitPrice',
+      'sales.taxRateId',
+      'quantityOnHand',
+    ],
+    [
+      ...TIMES,
+      'sales.accountId',
+      'sales.description',
+      'purchase',
+      'purchase.unitPrice',
+      'purchase.accountId',
+      'purchase.taxRateId',
+      'purchase.description',
+    ],
+  ),
+} as const;
+
+export const TAX_RATE = {
+  ...READS,
+  fields: readOnly(
+    ['id', 'status', 'name', 'ratePercent'],
+    [...TIMES, 'code', 'appliesTo'],
+  ),
+} as const;

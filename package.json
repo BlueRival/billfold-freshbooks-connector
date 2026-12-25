@@ -1,0 +1,76 @@
+{
+  "name": "@billfold/freshbooks",
+  "version": "0.0.0",
+  "description": "FreshBooks connector for Billfold.",
+  "keywords": [
+    "accounting",
+    "freshbooks",
+    "billfold"
+  ],
+  "license": "MIT",
+  "author": "BlueRival Software",
+  "homepage": "https://bluerival.com/oss/billfold/freshbooks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BlueRival/billfold-freshbooks-connector.git"
+  },
+  "bugs": {
+    "url": "https://github.com/BlueRival/billfold-freshbooks-connector/issues"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "@billfold/server": ">=0.0.40 <0.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@billfold/server": "0.0.40",
+    "@types/node": "26.6.12",
+    "@vitest/coverage-v8": "5.1.2",
+    "husky": "9.1.7",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  },
+  "scripts": {
+    "build": "node bin/build.mts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "npm run build && oxlint && node lint/suppressions.mts && node lint/ascii.mts",
+    "typecheck": "tsc -p tsconfig.json",
+    "typecheck:package": "npm run build && tsc -p test/consumer/tsconfig.json && node lint/must-not-compile.mts",
+    "test": "vitest run --coverage",
+    "test:live": "vitest run --config vitest.live.config.mts",
+    "test:real": "node bin/real-run.mts",
+    "metrics": "npm test && (oxlint -f json > coverage/lint.json || true) && (npm audit --json > coverage/audit.json || true) && node .github/scripts/metrics.mts write",
+    "prepack": "npm run build",
+    "prepare": "husky"
+  }
+}

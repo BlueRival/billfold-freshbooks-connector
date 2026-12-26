@@ -1,0 +1,44 @@
+{
+  "source": "https://www.freshbooks.com/api/active_deleted",
+  "operation": "delete",
+  "id": "44",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "payment": {
+            "id": 44,
+            "logid": 44,
+            "accounting_systemid": "ACCT1",
+            "invoiceid": 33,
+            "clientid": 806,
+            "creditid": null,
+            "orderid": null,
+            "overpaymentid": null,
+            "bulk_paymentid": null,
+            "amount": {
+              "amount": "60.00",
+              "code": "USD"
+            },
+            "date": "2026-01-20",
+            "type": "Other",
+            "gateway": null,
+            "note": "Transfer 7",
+            "from_credit": false,
+            "updated": "2026-01-20 09:30:00",
+            "vis_state": 1
+          }
+        }
+      }
+    }
+  },
+  "request": {
+    "payment": {
+      "vis_state": 1
+    }
+  }
+}

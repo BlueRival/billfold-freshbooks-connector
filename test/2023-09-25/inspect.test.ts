@@ -47,18 +47,36 @@ describe('what a company lets a connection read', () => {
   });
 
   it.each([
-    [['user:billable_items:read'], false],
-    [['user:billable_items:read', 'user:billable_items:write'], true],
-  ])('with the scopes %j an item can be made: %s', async (scopes, can) => {
-    const ctx = callContext(mockHttp([]).http);
-    const found = await inspect(adapterOf(), {
-      ...ctx,
-      credentials: { ...ctx.credentials, scopes },
-    });
-    const operations = found.ok
-      ? found.value.capabilities.objects.item?.operations
-      : [];
-    expect(operations?.includes('create')).toBe(can);
-    expect(operations?.includes('list')).toBe(true);
-  });
+    ['item', ['billable_items'], ['billable_items']],
+    ['invoice', ['invoices', 'taxes'], ['invoices']],
+    ['bill', ['bills', 'taxes', 'reports'], ['bills']],
+    ['journal_entry', ['journal_entries'], ['journal_entries']],
+    [
+      'payment',
+      ['clients', 'credit_notes', 'payments', 'taxes'],
+      ['payments', 'credit_notes'],
+    ],
+  ] as const)(
+    'lets a connection make %s only with every scope to write it',
+    async (type, reads, writes) => {
+      const operationsWith = async (written: readonly string[]) => {
+        const ctx = callContext(mockHttp([]).http);
+        const scopes = [
+          ...reads.map(area => `user:${area}:read`),
+          ...written.map(area => `user:${area}:write`),
+        ];
+        const found = await inspect(adapterOf(), {
+          ...ctx,
+          credentials: { ...ctx.credentials, scopes },
+        });
+        return found.ok
+          ? found.value.capabilities.objects[type]?.operations
+          : undefined;
+      };
+      expect(await operationsWith(writes)).toContain('create');
+      const without = await operationsWith(writes.slice(1));
+      expect(without).toContain('list');
+      expect(without).not.toContain('create');
+    },
+  );
 });

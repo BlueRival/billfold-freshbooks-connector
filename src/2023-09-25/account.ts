@@ -104,7 +104,7 @@ export function accountFrom(account: SubAccount): Mapped<UnifiedAccount> {
   ).data;
 }
 
-async function chart(
+export async function chart(
   ctx: CallContext,
   operation: string,
 ): Promise<Result<readonly SubAccount[]>> {

@@ -1,9 +1,13 @@
 // The list and the read by id that items and tax rates share, tested on items.
 
 import type { JsonValue } from '@billfold/server/connector';
-import { RemoteId } from '@billfold/server';
+import { ItemUpdate, RemoteId } from '@billfold/server';
+import { ok } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
+import { bills } from '../../src/2023-09-25/bill';
 import { itemFrom, items } from '../../src/2023-09-25/item';
+import { completedReadsOf } from '../../src/2023-09-25/reads';
 import { callContext, mockHttp, reply } from '../mock';
 
 const ITEM = {
@@ -142,4 +146,41 @@ describe('an item', () => {
       });
     },
   );
+});
+
+describe('a list of records that need more of the account', () => {
+  it('fails when one of them cannot be mapped', async () => {
+    const reads = completedReadsOf({
+      endpoint: {
+        path: 'items/items',
+        names: ['items', 'item'],
+        type: 'item',
+        schema: z.object({ id: z.int() }),
+        map: () => undefined,
+      },
+      complete: async () => await Promise.resolve(ok([])),
+    });
+    const found = await reads.list(
+      callContext(mockHttp([page([ITEM])]).http),
+      {},
+    );
+    expect(found).toMatchObject({ error: { code: 'response_invalid' } });
+  });
+});
+
+describe('a write by id', () => {
+  it('is not found, without a call, for an id that is no number', async () => {
+    const { http, sent } = mockHttp([]);
+    const ctx = callContext(http);
+    const changed = await items.update?.(
+      ctx,
+      RemoteId.parse('11/x'),
+      ItemUpdate.parse({ name: 'Shelf' }),
+      {},
+    );
+    expect(changed).toMatchObject({ error: { code: 'not_found' } });
+    const deleted = await bills.delete?.(ctx, RemoteId.parse('11/x'), {});
+    expect(deleted).toMatchObject({ error: { code: 'not_found' } });
+    expect(sent).toHaveLength(0);
+  });
 });

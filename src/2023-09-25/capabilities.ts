@@ -144,158 +144,169 @@ export const TAX_RATE = {
   ),
 } as const;
 
+// FreshBooks works out every amount, so a line has a quantity and a price or neither, and its tax is not
+// written. A tax is always beside the amounts, never in them.
+const LINES = {
+  lines: { ...WRITE, create: 'required' as const },
+  'lines.description': WRITE,
+  'lines.quantity': { ...WRITE, needs: ['lines.unitPrice'] },
+  'lines.unitPrice': { ...WRITE, needs: ['lines.quantity'] },
+  'lines.amount': { ...WRITE, create: 'required' as const },
+  'lines.taxRateId': WRITE,
+};
+const NOT_IN_LINES = [
+  'lines.itemId',
+  'lines.discountPercent',
+  'lines.tracking',
+  'lines.tracking.categoryId',
+  'lines.tracking.optionId',
+];
+const DOCUMENT = {
+  contactId: { ...WRITE, create: 'required' as const },
+  issueDate: { ...WRITE, create: 'required' as const },
+  currency: WRITE,
+  taxMode: {
+    ...WRITE,
+    create: 'required' as const,
+    values: ['exclusive', 'none'],
+  },
+  ...LINES,
+};
+const TOTALS = ['id', 'status', 'lines.id', 'subtotal', 'taxTotal', 'total'];
+
 export const INVOICE = {
   ...CHANGES,
-  fields: readOnly(
-    [
-      'id',
-      'createdAt',
-      'updatedAt',
-      'number',
-      'contactId',
-      'status',
-      'issueDate',
-      'dueDate',
-      'currency',
-      'taxMode',
-      'reference',
-      'memo',
-      'lines',
-      'lines.id',
-      'lines.description',
-      'lines.quantity',
-      'lines.unitPrice',
-      'lines.amount',
-      'subtotal',
-      'taxTotal',
-      'total',
-      'balance',
-    ],
-    [
-      'version',
-      'exchangeRate',
-      'lines.itemId',
-      'lines.accountId',
-      'lines.discountPercent',
-      'lines.taxRateId',
-      'lines.taxAmount',
-      'lines.tracking',
-      'lines.tracking.categoryId',
-      'lines.tracking.optionId',
-    ],
-  ),
-} as const;
+  createModes: ['draft', 'posted'] as const,
+  fields: {
+    ...readOnly(
+      [...TOTALS, 'createdAt', 'updatedAt', 'balance'],
+      [
+        'version',
+        'exchangeRate',
+        'lines.accountId',
+        'lines.taxAmount',
+        ...NOT_IN_LINES,
+      ],
+    ),
+    ...DOCUMENT,
+    number: text(10),
+    dueDate: WRITE,
+    reference: text(255),
+    memo: WRITE,
+  },
+};
 
-// The fields of a payment are the same whichever way the money goes, apart from its time.
-const PAYMENT_FIELDS = [
-  'id',
-  'status',
-  'contactId',
-  'date',
-  'currency',
-  'amount',
-  'memo',
-  'allocations',
-  'allocations.documentType',
-  'allocations.documentId',
-  'allocations.amount',
-  'unallocated',
-] as const;
+export const CREDIT_NOTE = {
+  ...READS,
+  createModes: ['posted'] as const,
+  fields: {
+    ...readOnly(
+      [
+        ...TOTALS,
+        'updatedAt',
+        'balance',
+        'allocations',
+        'allocations.documentId',
+        'allocations.amount',
+        'allocations.date',
+      ],
+      [
+        'version',
+        'createdAt',
+        'exchangeRate',
+        'reference',
+        'lines.accountId',
+        'lines.taxAmount',
+        ...NOT_IN_LINES,
+      ],
+    ),
+    ...DOCUMENT,
+    number: text(10),
+    memo: WRITE,
+  },
+};
+
+export const BILL = {
+  ...CHANGES,
+  createModes: ['posted'] as const,
+  fields: {
+    ...readOnly(
+      [...TOTALS, 'createdAt', 'updatedAt', 'balance', 'lines.taxAmount'],
+      ['version', 'exchangeRate', 'reference', 'memo', ...NOT_IN_LINES],
+    ),
+    ...DOCUMENT,
+    'lines.accountId': { ...WRITE, create: 'required' as const },
+    number: text(20),
+    dueDate: WRITE,
+  },
+};
+
+// A payment is made and deleted, never changed. It is for one invoice or bill, in full.
+const MADE = { read: true, create: 'optional', update: 'unsupported' } as const;
 const NOT_IN_PAYMENTS = [
   'version',
   'createdAt',
   'exchangeRate',
   'accountId',
 ] as const;
+const paymentFields = (document: 'invoice' | 'bill') => ({
+  ...readOnly(['id', 'status', 'unallocated'], NOT_IN_PAYMENTS),
+  contactId: NEW,
+  date: NEW,
+  currency: NEW,
+  amount: NEW,
+  memo: MADE,
+  allocations: { ...MADE, maxItems: 1 },
+  'allocations.documentType': { ...NEW, values: [document] },
+  'allocations.documentId': NEW,
+  'allocations.amount': { ...NEW, equals: 'amount' },
+});
 
 export const PAYMENT = {
   ...CHANGES,
-  fields: readOnly(
-    [...PAYMENT_FIELDS, 'updatedAt', 'reference'],
-    NOT_IN_PAYMENTS,
-  ),
-} as const;
+  fields: {
+    ...paymentFields('invoice'),
+    ...readOnly(['updatedAt', 'reference'], []),
+  },
+};
 
 export const BILL_PAYMENT = {
   ...READS,
-  fields: readOnly(PAYMENT_FIELDS, [
-    ...NOT_IN_PAYMENTS,
-    'updatedAt',
-    'reference',
-  ]),
-} as const;
-
-export const BILL = {
-  ...CHANGES,
-  fields: readOnly(
-    [
-      'id',
-      'createdAt',
-      'updatedAt',
-      'number',
-      'contactId',
-      'status',
-      'issueDate',
-      'dueDate',
-      'currency',
-      'taxMode',
-      'lines',
-      'lines.id',
-      'lines.description',
-      'lines.quantity',
-      'lines.unitPrice',
-      'lines.amount',
-      'lines.taxAmount',
-      'subtotal',
-      'taxTotal',
-      'total',
-      'balance',
-    ],
-    [
-      'version',
-      'exchangeRate',
-      'reference',
-      'memo',
-      'lines.itemId',
-      'lines.accountId',
-      'lines.discountPercent',
-      'lines.taxRateId',
-      'lines.tracking',
-      'lines.tracking.categoryId',
-      'lines.tracking.optionId',
-    ],
-  ),
-} as const;
+  fields: {
+    ...paymentFields('bill'),
+    ...readOnly([], ['updatedAt', 'reference']),
+    allocations: { ...NEW, maxItems: 1 },
+  },
+};
 
 export const JOURNAL_ENTRY = {
   ...READS,
-  fields: readOnly(
-    [
-      'id',
-      'status',
-      'number',
-      'date',
-      'currency',
-      'memo',
-      'lines',
-      'lines.id',
-      'lines.accountId',
-      'lines.side',
-      'lines.amount',
-    ],
-    [
-      ...TIMES,
-      'exchangeRate',
-      'lines.description',
-      'lines.contactId',
-      'lines.taxRateId',
-      'lines.taxAmount',
-      'lines.tracking',
-      'lines.tracking.categoryId',
-      'lines.tracking.optionId',
-    ],
-  ),
-} as const;
+  createModes: ['posted'] as const,
+  fields: {
+    ...readOnly(
+      ['id', 'status', 'lines.id'],
+      [
+        ...TIMES,
+        'exchangeRate',
+        'lines.description',
+        'lines.contactId',
+        'lines.taxRateId',
+        'lines.taxAmount',
+        'lines.tracking',
+        'lines.tracking.categoryId',
+        'lines.tracking.optionId',
+      ],
+    ),
+    number: { ...text(11), create: 'required' as const },
+    date: { ...WRITE, create: 'required' as const },
+    currency: WRITE,
+    memo: WRITE,
+    lines: { ...WRITE, create: 'required' as const },
+    'lines.accountId': { ...WRITE, create: 'required' as const },
+    'lines.side': { ...WRITE, create: 'required' as const },
+    'lines.amount': { ...WRITE, create: 'required' as const },
+  },
+};
 
 export const LEDGER_LINE = {
   ...READS,
@@ -313,48 +324,5 @@ export const LEDGER_LINE = {
       'description',
     ],
     ['contactId', 'tracking', 'tracking.categoryId', 'tracking.optionId'],
-  ),
-} as const;
-
-export const CREDIT_NOTE = {
-  ...READS,
-  fields: readOnly(
-    [
-      'id',
-      'number',
-      'contactId',
-      'status',
-      'issueDate',
-      'currency',
-      'taxMode',
-      'memo',
-      'lines',
-      'lines.id',
-      'lines.description',
-      'lines.quantity',
-      'lines.unitPrice',
-      'lines.amount',
-      'subtotal',
-      'taxTotal',
-      'total',
-      'balance',
-      'allocations',
-      'allocations.documentId',
-      'allocations.amount',
-      'allocations.date',
-    ],
-    [
-      ...TIMES,
-      'exchangeRate',
-      'reference',
-      'lines.itemId',
-      'lines.accountId',
-      'lines.discountPercent',
-      'lines.taxRateId',
-      'lines.taxAmount',
-      'lines.tracking',
-      'lines.tracking.categoryId',
-      'lines.tracking.optionId',
-    ],
   ),
 } as const;

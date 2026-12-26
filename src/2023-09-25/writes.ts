@@ -5,6 +5,8 @@
 
 import { createError, err, ok } from '@billfold/server/connector';
 import type { CallContext, Result } from '@billfold/server/connector';
+import { z } from 'zod';
+import { DELETED } from './map/body';
 import type { Body } from './map/body';
 import { ID, one, recordOf } from './reads';
 import type { Endpoint } from './reads';
@@ -44,3 +46,26 @@ export async function changeOne<V, R>(
   const found = await ctx.http.json(request, one(endpoint));
   return recordOf(found.ok ? ok(found.value.value) : found);
 }
+
+const Anything = z.object({});
+
+/** Deletes a record: `vis_state` 1. FreshBooks brings none back. */
+export const deleteOf =
+  ({
+    path,
+    names: [, name],
+    type,
+  }: Omit<Endpoint<never, never>, 'schema' | 'map'>) =>
+  async (ctx: CallContext, id: string): Promise<Result<void>> => {
+    if (!ID.test(id)) {
+      return err(createError('not_found'));
+    }
+    const request = accountWrite(ctx, {
+      method: 'PUT',
+      path: `${path}/${id}`,
+      operation: `${type}.delete`,
+      body: { [name]: { vis_state: DELETED } },
+    });
+    const found = await ctx.http.json(request, Anything);
+    return found.ok ? ok(undefined) : found;
+  };

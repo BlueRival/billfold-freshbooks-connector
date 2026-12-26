@@ -1,0 +1,436 @@
+{
+  "source": "https://www.freshbooks.com/api/credits",
+  "operation": "update",
+  "id": "73",
+  "input": {
+    "contactId": "customer:807",
+    "issueDate": "2026-01-15",
+    "currency": "USD",
+    "taxMode": "exclusive",
+    "number": "C-74",
+    "memo": "Changed.",
+    "lines": [
+      {
+        "description": "For the damage",
+        "quantity": "3",
+        "unitPrice": "10.00",
+        "amount": 3000,
+        "taxRateId": "24",
+        "tracking": []
+      }
+    ]
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "credit_note": {
+              "id": 73,
+              "creditid": 73,
+              "clientid": 806,
+              "credit_type": "goodwill",
+              "credit_number": "C-73",
+              "create_date": "2026-01-14",
+              "currency_code": "USD",
+              "amount": {
+                "amount": "21.00",
+                "code": "USD"
+              },
+              "paid": {
+                "amount": "21.00",
+                "code": "USD"
+              },
+              "payment_status": "paid",
+              "notes": "Sorry",
+              "vis_state": 0,
+              "lines": [
+                {
+                  "taskno": 1,
+                  "creditid": 73,
+                  "name": "",
+                  "description": "For the delay",
+                  "qty": "2",
+                  "unit_cost": {
+                    "amount": "10.00",
+                    "code": "USD"
+                  },
+                  "amount": {
+                    "amount": "20.00",
+                    "code": "USD"
+                  },
+                  "taxName1": "GST",
+                  "taxAmount1": "5",
+                  "taxName2": null,
+                  "taxAmount2": "0",
+                  "compounded_tax": false
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "taxes": [
+              {
+                "id": 21,
+                "taxid": 21,
+                "accounting_systemid": "ACCT1",
+                "updated": "2026-01-02 09:30:00",
+                "name": "State tax",
+                "number": null,
+                "amount": "8.25",
+                "compound": false
+              },
+              {
+                "id": 22,
+                "taxid": 22,
+                "accounting_systemid": "ACCT1",
+                "updated": "2026-01-02 09:30:00",
+                "name": "City tax",
+                "number": null,
+                "amount": "1.5",
+                "compound": false
+              },
+              {
+                "id": 23,
+                "taxid": 23,
+                "accounting_systemid": "ACCT1",
+                "updated": "2026-01-02 09:30:00",
+                "name": "GST",
+                "number": null,
+                "amount": "5",
+                "compound": false
+              },
+              {
+                "id": 24,
+                "taxid": 24,
+                "accounting_systemid": "ACCT1",
+                "updated": "2026-01-02 09:30:00",
+                "name": "Sales tax",
+                "number": null,
+                "amount": "10",
+                "compound": false
+              }
+            ],
+            "page": 1,
+            "pages": 1,
+            "per_page": 100,
+            "total": 4
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "credit_note": {
+              "id": 73,
+              "creditid": 73,
+              "clientid": 807,
+              "credit_type": "goodwill",
+              "credit_number": "C-74",
+              "create_date": "2026-01-15",
+              "currency_code": "USD",
+              "amount": {
+                "amount": "33.00",
+                "code": "USD"
+              },
+              "paid": {
+                "amount": "21.00",
+                "code": "USD"
+              },
+              "payment_status": "paid",
+              "notes": "Changed.",
+              "vis_state": 0,
+              "lines": [
+                {
+                  "taskno": 1,
+                  "creditid": 73,
+                  "name": "",
+                  "description": "For the damage",
+                  "qty": "3",
+                  "unit_cost": {
+                    "amount": "10.00",
+                    "code": "USD"
+                  },
+                  "amount": {
+                    "amount": "30.00",
+                    "code": "USD"
+                  },
+                  "taxName1": "Sales tax",
+                  "taxAmount1": "10",
+                  "taxName2": null,
+                  "taxAmount2": "0",
+                  "compounded_tax": false
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "credit_note": {
+              "id": 73,
+              "creditid": 73,
+              "clientid": 807,
+              "credit_type": "goodwill",
+              "credit_number": "C-74",
+              "create_date": "2026-01-15",
+              "currency_code": "USD",
+              "amount": {
+                "amount": "33.00",
+                "code": "USD"
+              },
+              "paid": {
+                "amount": "21.00",
+                "code": "USD"
+              },
+              "payment_status": "paid",
+              "notes": "Changed.",
+              "vis_state": 0,
+              "lines": [
+                {
+                  "taskno": 1,
+                  "creditid": 73,
+                  "name": "",
+                  "description": "For the damage",
+                  "qty": "3",
+                  "unit_cost": {
+                    "amount": "10.00",
+                    "code": "USD"
+                  },
+                  "amount": {
+                    "amount": "30.00",
+                    "code": "USD"
+                  },
+                  "taxName1": "Sales tax",
+                  "taxAmount1": "10",
+                  "taxName2": null,
+                  "taxAmount2": "0",
+                  "compounded_tax": false
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "credit_notes": [
+              {
+                "id": 73,
+                "creditid": 73,
+                "clientid": 807,
+                "credit_type": "goodwill",
+                "credit_number": "C-74",
+                "create_date": "2026-01-15",
+                "currency_code": "USD",
+                "amount": {
+                  "amount": "33.00",
+                  "code": "USD"
+                },
+                "paid": {
+                  "amount": "21.00",
+                  "code": "USD"
+                },
+                "payment_status": "paid",
+                "notes": "Changed.",
+                "vis_state": 0,
+                "lines": [
+                  {
+                    "taskno": 1,
+                    "creditid": 73,
+                    "name": "",
+                    "description": "For the damage",
+                    "qty": "3",
+                    "unit_cost": {
+                      "amount": "10.00",
+                      "code": "USD"
+                    },
+                    "amount": {
+                      "amount": "30.00",
+                      "code": "USD"
+                    },
+                    "taxName1": "Sales tax",
+                    "taxAmount1": "10",
+                    "taxName2": null,
+                    "taxAmount2": "0",
+                    "compounded_tax": false
+                  }
+                ]
+              }
+            ],
+            "page": 1,
+            "pages": 1,
+            "per_page": 100,
+            "total": 1
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "payments": [],
+            "page": 1,
+            "pages": 1,
+            "per_page": 100,
+            "total": 0
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "payments": [
+              {
+                "id": 53,
+                "invoiceid": null,
+                "clientid": 807,
+                "creditid": 73,
+                "from_credit": false,
+                "amount": {
+                  "amount": "33.00",
+                  "code": "USD"
+                },
+                "date": "2026-01-12",
+                "type": "Credit",
+                "note": "",
+                "updated": "2026-01-12 09:30:00",
+                "vis_state": 0
+              }
+            ],
+            "page": 1,
+            "pages": 1,
+            "per_page": 100,
+            "total": 1
+          }
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "taxes": [
+            {
+              "id": 21,
+              "taxid": 21,
+              "accounting_systemid": "ACCT1",
+              "updated": "2026-01-02 09:30:00",
+              "name": "State tax",
+              "number": null,
+              "amount": "8.25",
+              "compound": false
+            },
+            {
+              "id": 22,
+              "taxid": 22,
+              "accounting_systemid": "ACCT1",
+              "updated": "2026-01-02 09:30:00",
+              "name": "City tax",
+              "number": null,
+              "amount": "1.5",
+              "compound": false
+            },
+            {
+              "id": 23,
+              "taxid": 23,
+              "accounting_systemid": "ACCT1",
+              "updated": "2026-01-02 09:30:00",
+              "name": "GST",
+              "number": null,
+              "amount": "5",
+              "compound": false
+            },
+            {
+              "id": 24,
+              "taxid": 24,
+              "accounting_systemid": "ACCT1",
+              "updated": "2026-01-02 09:30:00",
+              "name": "Sales tax",
+              "number": null,
+              "amount": "10",
+              "compound": false
+            }
+          ],
+          "page": 1,
+          "pages": 1,
+          "per_page": 100,
+          "total": 4
+        }
+      }
+    }
+  },
+  "request": {
+    "credit_note": {
+      "clientid": "807",
+      "credit_number": "C-74",
+      "create_date": "2026-01-15",
+      "currency_code": "USD",
+      "notes": "Changed.",
+      "lines": [
+        {
+          "name": "",
+          "description": "For the damage",
+          "qty": "3",
+          "unit_cost": {
+            "amount": "10.00",
+            "code": "USD"
+          },
+          "taxName1": "Sales tax",
+          "taxAmount1": "10"
+        }
+      ]
+    }
+  }
+}

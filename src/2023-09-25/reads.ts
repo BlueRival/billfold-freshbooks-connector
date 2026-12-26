@@ -304,3 +304,51 @@ export const readsOf = <V, R extends Kept>(
   list: listOf([partOf(endpoint, updatedAt)]),
   get: getOf(endpoint),
 });
+
+/** Records that are mapped once more of the account is read, for example its taxes. */
+export interface Completed<V, R> {
+  readonly endpoint: Endpoint<V, V>;
+  readonly complete: (
+    ctx: CallContext,
+    sources: readonly V[],
+  ) => Promise<Result<readonly Mapped<R>[]>>;
+}
+
+/** The unified record of one that was read or written. */
+export async function completeOne<V, R>(
+  ctx: CallContext,
+  { complete }: Completed<V, R>,
+  found: Result<V>,
+): Promise<Result<R>> {
+  if (!found.ok) {
+    return found;
+  }
+  const records = await complete(ctx, [found.value]);
+  return recordOf(records.ok ? ok(records.value[0]) : records);
+}
+
+/** The list and the read by id of records that need more than their own address. */
+export const completedReadsOf = <V, R extends Kept>(
+  target: Completed<V, R>,
+): Reads<R> => {
+  const own = partOf(target.endpoint);
+  const part: Part<R> = {
+    read: async (ctx, asked) => {
+      const found = await own.read(ctx, asked);
+      const sources = found.ok ? mapped(found.value.records) : found;
+      if (!found.ok || !sources.ok) {
+        return found.ok ? err(createError('response_invalid')) : found;
+      }
+      const records = await target.complete(ctx, sources.value);
+      return records.ok
+        ? ok({ more: found.value.more, records: records.value })
+        : records;
+    },
+    changedAt: target.endpoint.searches === true ? undefined : updatedAt,
+  };
+  return {
+    list: listOf([part]),
+    get: async (ctx, id) =>
+      await completeOne(ctx, target, await getOf(target.endpoint)(ctx, id)),
+  };
+};

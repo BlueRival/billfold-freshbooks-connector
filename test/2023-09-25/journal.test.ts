@@ -67,6 +67,11 @@ describe('a journal entry', () => {
     expect(sent[0]?.headers).toMatchObject({ 'x-api-version': '2023-09-25' });
   });
 
+  it('has no memo when its name is only its number', async () => {
+    const { value } = await read({ description: '', name: 'J-1' });
+    expect(value).not.toHaveProperty('memo');
+  });
+
   it('is described by its name when it has no description', async () => {
     expect((await read({ description: '' })).value).toMatchObject({
       memo: 'Accrual',

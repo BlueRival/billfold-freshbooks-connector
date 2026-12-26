@@ -41,30 +41,50 @@ function limited(headers: HttpResponse['headers']): Classification {
 
 // Why a write was refused, by the number of the error (test company, 2026-12-26).
 const REASONS: Readonly<Record<string, RejectionReason>> = {
+  409: 'duplicate_number',
   8003: 'duplicate_number',
   8004: 'record_in_use',
+  11003: 'duplicate_number',
+  41005: 'duplicate_number',
   12002: 'duplicate_name',
   31002: 'duplicate_name',
 };
 
-// The email address is the one field that FreshBooks checks and core does not.
-const EMAILS = ['email', 'primary_contact_email'];
+// What answers a write to a record that is deleted: an invoice, a credit, a payment.
+const DELETED = ['1011', '11007', '13009'];
+
+// The fields that FreshBooks checks itself, by their unified paths.
+const PATHS: Readonly<Record<string, string>> = {
+  email: 'email',
+  primary_contact_email: 'email',
+  customerid: 'contactId',
+  clientid: 'contactId',
+  vendorid: 'contactId',
+  tax1: 'sales.taxRateId',
+};
 
 function rejected(vendorCode: string, field: string): Classification {
+  if (DELETED.includes(vendorCode)) {
+    return { kind: 'error', code: 'not_found' };
+  }
+  const path = PATHS[field];
   return {
     kind: 'error',
     code: 'rejected',
     reason: REASONS[vendorCode] ?? 'other',
-    ...(EMAILS.includes(field) ? { paths: ['email'] } : {}),
+    ...(path === undefined ? {} : { paths: [path] }),
     vendorCode,
   };
 }
+
+// The journal entries answer 400 for a fault, and 409 for a number that is taken.
+const REFUSED = [400, 409, 422];
 
 function refused({ status, bodyText }: HttpResponse): Classification {
   const errors = readJson(bodyText, Faults)?.response.errors ?? [];
   const { errno = status, field } = errors[0] ?? {};
   const vendorCode = String(errno);
-  return status === 422
+  return REFUSED.includes(status)
     ? rejected(vendorCode, field ?? '')
     : (BY_STATUS[status] ?? { kind: 'error', code: 'internal', vendorCode });
 }

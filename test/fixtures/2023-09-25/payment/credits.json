@@ -5,6 +5,64 @@
   "input": {
     "cursor": "eyJjb25uZWN0b3JJZCI6ImZyZXNoYm9va3MiLCJhZGFwdGVySWQiOiIyMDIzLTA5LTI1IiwiY3Vyc29yIjoiZXlKMklqb3hMQ0p3WVhKMElqb3hMQ0p3WVdkbElqb3hmUSJ9"
   },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "taxes": [
+            {
+              "id": 21,
+              "taxid": 21,
+              "accounting_systemid": "ACCT1",
+              "updated": "2026-01-02 09:30:00",
+              "name": "State tax",
+              "number": null,
+              "amount": "8.25",
+              "compound": false
+            },
+            {
+              "id": 22,
+              "taxid": 22,
+              "accounting_systemid": "ACCT1",
+              "updated": "2026-01-02 09:30:00",
+              "name": "City tax",
+              "number": null,
+              "amount": "1.5",
+              "compound": false
+            },
+            {
+              "id": 23,
+              "taxid": 23,
+              "accounting_systemid": "ACCT1",
+              "updated": "2026-01-02 09:30:00",
+              "name": "GST",
+              "number": null,
+              "amount": "5",
+              "compound": false
+            },
+            {
+              "id": 24,
+              "taxid": 24,
+              "accounting_systemid": "ACCT1",
+              "updated": "2026-01-02 09:30:00",
+              "name": "Sales tax",
+              "number": null,
+              "amount": "10",
+              "compound": false
+            }
+          ],
+          "page": 1,
+          "pages": 1,
+          "per_page": 100,
+          "total": 4
+        }
+      }
+    }
+  },
   "before": [
     {
       "status": 200,
@@ -107,40 +165,90 @@
           }
         }
       }
-    }
-  ],
-  "response": {
-    "status": 200,
-    "headers": {
-      "content-type": "application/json"
     },
-    "body": {
-      "response": {
-        "result": {
-          "payments": [
-            {
-              "id": 43,
-              "invoiceid": 32,
-              "clientid": 806,
-              "creditid": null,
-              "from_credit": true,
-              "amount": {
-                "amount": "25.00",
-                "code": "USD"
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "payments": [
+              {
+                "id": 43,
+                "invoiceid": 32,
+                "clientid": 806,
+                "creditid": null,
+                "from_credit": true,
+                "amount": {
+                  "amount": "25.00",
+                  "code": "USD"
+                },
+                "date": "2026-01-20",
+                "type": "Credit",
+                "note": "",
+                "updated": "2026-01-20 09:30:00",
+                "vis_state": 0
+              }
+            ],
+            "page": 1,
+            "pages": 1,
+            "per_page": 100,
+            "total": 1
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "payments": [
+              {
+                "id": 51,
+                "invoiceid": null,
+                "clientid": 806,
+                "creditid": 71,
+                "from_credit": false,
+                "amount": {
+                  "amount": "21.00",
+                  "code": "USD"
+                },
+                "date": "2026-01-12",
+                "type": "Credit",
+                "note": "",
+                "updated": "2026-01-12 09:30:00",
+                "vis_state": 0
               },
-              "date": "2026-01-20",
-              "type": "Credit",
-              "note": "",
-              "updated": "2026-01-20 09:30:00",
-              "vis_state": 0
-            }
-          ],
-          "page": 1,
-          "pages": 1,
-          "per_page": 100,
-          "total": 1
+              {
+                "id": 52,
+                "invoiceid": null,
+                "clientid": 806,
+                "creditid": 72,
+                "from_credit": false,
+                "amount": {
+                  "amount": "20.00",
+                  "code": "USD"
+                },
+                "date": "2026-01-12",
+                "type": "Credit",
+                "note": "",
+                "updated": "2026-01-12 09:30:00",
+                "vis_state": 0
+              }
+            ],
+            "page": 1,
+            "pages": 1,
+            "per_page": 100,
+            "total": 2
+          }
         }
       }
     }
-  }
+  ]
 }

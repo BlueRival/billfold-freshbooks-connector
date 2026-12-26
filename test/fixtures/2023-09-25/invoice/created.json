@@ -1,0 +1,245 @@
+{
+  "source": "https://www.freshbooks.com/api/invoices",
+  "operation": "create",
+  "input": {
+    "contactId": "customer:806",
+    "issueDate": "2026-01-10",
+    "dueDate": "2026-02-09",
+    "currency": "USD",
+    "taxMode": "exclusive",
+    "number": "S-33",
+    "reference": "PO-9",
+    "memo": "Thanks.",
+    "lines": [
+      {
+        "description": "Oak shelf",
+        "quantity": "2",
+        "unitPrice": "50.00",
+        "amount": 10000,
+        "taxRateId": "23",
+        "tracking": []
+      }
+    ],
+    "post": true
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "taxes": [
+              {
+                "id": 21,
+                "taxid": 21,
+                "accounting_systemid": "ACCT1",
+                "updated": "2026-01-02 09:30:00",
+                "name": "State tax",
+                "number": null,
+                "amount": "8.25",
+                "compound": false
+              },
+              {
+                "id": 22,
+                "taxid": 22,
+                "accounting_systemid": "ACCT1",
+                "updated": "2026-01-02 09:30:00",
+                "name": "City tax",
+                "number": null,
+                "amount": "1.5",
+                "compound": false
+              },
+              {
+                "id": 23,
+                "taxid": 23,
+                "accounting_systemid": "ACCT1",
+                "updated": "2026-01-02 09:30:00",
+                "name": "GST",
+                "number": null,
+                "amount": "5",
+                "compound": false
+              },
+              {
+                "id": 24,
+                "taxid": 24,
+                "accounting_systemid": "ACCT1",
+                "updated": "2026-01-02 09:30:00",
+                "name": "Sales tax",
+                "number": null,
+                "amount": "10",
+                "compound": false
+              }
+            ],
+            "page": 1,
+            "pages": 1,
+            "per_page": 100,
+            "total": 4
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "invoice": {
+              "id": 33,
+              "invoiceid": 33,
+              "accounting_systemid": "ACCT1",
+              "invoice_number": "S-33",
+              "customerid": 806,
+              "create_date": "2026-01-10",
+              "due_date": "2026-02-09",
+              "due_offset_days": 30,
+              "currency_code": "USD",
+              "status": 2,
+              "v3_status": "sent",
+              "payment_status": "unpaid",
+              "vis_state": 0,
+              "po_number": "PO-9",
+              "notes": "Thanks.",
+              "amount": {
+                "amount": "105.00",
+                "code": "USD"
+              },
+              "paid": {
+                "amount": "0.00",
+                "code": "USD"
+              },
+              "outstanding": {
+                "amount": "105.00",
+                "code": "USD"
+              },
+              "discount_value": "0",
+              "discount_total": {
+                "amount": "0.00",
+                "code": "USD"
+              },
+              "discount_description": null,
+              "surcharge_total": {
+                "amount": "0.00",
+                "code": "USD"
+              },
+              "updated": "2026-01-05 09:30:00",
+              "created_at": "2026-01-05 09:30:00",
+              "lines": [
+                {
+                  "lineid": 1,
+                  "type": 0,
+                  "name": "",
+                  "description": "Oak shelf",
+                  "qty": "2",
+                  "unit_cost": {
+                    "amount": "50.00",
+                    "code": "USD"
+                  },
+                  "amount": {
+                    "amount": "100.00",
+                    "code": "USD"
+                  },
+                  "taxName1": "GST",
+                  "taxAmount1": "5",
+                  "taxName2": null,
+                  "taxAmount2": "0",
+                  "compounded_tax": false
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "taxes": [
+            {
+              "id": 21,
+              "taxid": 21,
+              "accounting_systemid": "ACCT1",
+              "updated": "2026-01-02 09:30:00",
+              "name": "State tax",
+              "number": null,
+              "amount": "8.25",
+              "compound": false
+            },
+            {
+              "id": 22,
+              "taxid": 22,
+              "accounting_systemid": "ACCT1",
+              "updated": "2026-01-02 09:30:00",
+              "name": "City tax",
+              "number": null,
+              "amount": "1.5",
+              "compound": false
+            },
+            {
+              "id": 23,
+              "taxid": 23,
+              "accounting_systemid": "ACCT1",
+              "updated": "2026-01-02 09:30:00",
+              "name": "GST",
+              "number": null,
+              "amount": "5",
+              "compound": false
+            },
+            {
+              "id": 24,
+              "taxid": 24,
+              "accounting_systemid": "ACCT1",
+              "updated": "2026-01-02 09:30:00",
+              "name": "Sales tax",
+              "number": null,
+              "amount": "10",
+              "compound": false
+            }
+          ],
+          "page": 1,
+          "pages": 1,
+          "per_page": 100,
+          "total": 4
+        }
+      }
+    }
+  },
+  "request": {
+    "invoice": {
+      "invoice_number": "S-33",
+      "create_date": "2026-01-10",
+      "currency_code": "USD",
+      "po_number": "PO-9",
+      "notes": "Thanks.",
+      "customerid": "806",
+      "due_offset_days": 30,
+      "status": 2,
+      "lines": [
+        {
+          "type": 0,
+          "name": "",
+          "description": "Oak shelf",
+          "qty": "2",
+          "unit_cost": {
+            "amount": "50.00",
+            "code": "USD"
+          },
+          "taxName1": "GST",
+          "taxAmount1": "5"
+        }
+      ],
+      "discount_value": 0
+    }
+  }
+}

@@ -1,7 +1,15 @@
 import { RemoteId } from '@billfold/server';
 import { describe, expect, it } from 'vitest';
-import { invoiceFrom, invoices } from '../../src/2023-09-25/invoice';
-import { callContext, mockHttp, reply } from '../mock';
+import { invoices } from '../../src/2023-09-25/invoice';
+import { invoiceFrom } from '../../src/2023-09-25/map/invoice';
+import {
+  TAXES,
+  callContext,
+  mockBooks,
+  mockHttp,
+  pageOf,
+  reply,
+} from '../mock';
 
 type Source = Parameters<typeof invoiceFrom>[0];
 type Line = Source['lines'][number];
@@ -37,15 +45,10 @@ const INVOICE = {
 
 /** Reads an invoice through the handler, as FreshBooks gives it. */
 async function read(changes: object) {
-  const { http } = mockHttp([
-    reply(
-      JSON.stringify({
-        response: {
-          result: { invoices: [{ ...INVOICE, ...changes }], page: 1, pages: 1 },
-        },
-      }),
-    ),
-  ]);
+  const { http } = mockBooks({
+    'GET invoices': [pageOf('invoices', [{ ...INVOICE, ...changes }])],
+    'GET taxes': [TAXES],
+  });
   const found = await invoices.list?.(callContext(http), {});
   return found?.ok === true ? found.value.items[0] : found?.error.code;
 }

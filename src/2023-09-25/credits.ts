@@ -7,6 +7,8 @@
 // - A credit that is used on an invoice is a payment with `from_credit`, and nothing names the credit it
 //   came from. `paid` of a credit stays its full amount. FreshBooks gives only what all credits of a
 //   client come to together.
+// - A credit has no time. Its payment record, which names it by `creditid`, has the time of its last
+//   change. Using the credit does not move it.
 // - So a rule decides: the oldest credit of a client in a currency is used first. What is left of them
 //   then adds up to what FreshBooks gives. It needs every credit and every use of the client.
 
@@ -16,8 +18,11 @@ import type { CallContext, Result } from '@billfold/server/connector';
 import { z } from 'zod';
 import { LEFT_OUT, customerId, present, statusOf } from './map/common';
 import type { Mapped } from './map/common';
-import { Line, areTaxed, lineFrom, sumOf } from './map/lines';
+import { readTaxes } from './known';
+import type { Tax } from './known';
+import { Line, areTaxed, lineFrom, sumOf, taxOf } from './map/lines';
 import { Money, minorIn } from './map/money';
+import { NewYorkTime } from './map/times';
 import { allOf, getOf, mapped } from './reads';
 import type { Endpoint, Part } from './reads';
 
@@ -51,14 +56,14 @@ interface Dated {
   readonly currency: CurrencyCode;
   readonly minor: number;
 }
-interface CreditOf extends Dated {
+export interface CreditOf extends Dated {
   readonly source: z.infer<typeof Credit>;
 }
 interface UseOf extends Dated {
   readonly invoiceid: number;
 }
 
-const CREDITS: Endpoint<z.infer<typeof Credit>, CreditOf> = {
+export const CREDITS: Endpoint<z.infer<typeof Credit>, CreditOf> = {
   path: 'credit_notes/credit_notes',
   names: ['credit_notes', 'credit_note'],
   type: 'credit_note',
@@ -87,6 +92,21 @@ const USES: Endpoint<z.infer<typeof Use>, UseOf> = {
       ? undefined
       : { ...use, currency: amount.code, minor };
   },
+};
+
+/** The payment record of a credit, which has the time that the credit lacks. */
+const Stamp = z.object({
+  creditid: z.int(),
+  updated: NewYorkTime.nullish(),
+});
+type Stamp = Readonly<z.infer<typeof Stamp>>;
+const STAMPS: Endpoint<Stamp, Stamp> = {
+  path: 'payments/payments',
+  names: ['payments', 'payment'],
+  type: 'credit_note.times',
+  listQuery: { 'search[payment_or_credit]': 'credit' },
+  schema: Stamp,
+  map: stamp => stamp,
 };
 
 /** The place of an amount in all amounts of the same client and currency, one after the other. */
@@ -118,6 +138,8 @@ interface Used {
   readonly date: string;
 }
 interface Settled {
+  readonly taxes: readonly Tax[];
+  readonly updatedAt: string | null | undefined;
   readonly credit: CreditOf;
   readonly used: readonly Used[];
   readonly balance: number;
@@ -127,7 +149,7 @@ interface Settled {
 function settled(
   credits: readonly CreditOf[],
   uses: readonly UseOf[],
-): readonly Settled[] {
+): readonly Omit<Settled, 'taxes' | 'updatedAt'>[] {
   const places = placed(uses);
   return placed(credits).map(credit => {
     const used = places
@@ -142,6 +164,34 @@ function settled(
   });
 }
 
+/** The credits with the taxes of their lines and the times of their last change. */
+async function completed(
+  ctx: CallContext,
+  credits: readonly Omit<Settled, 'taxes' | 'updatedAt'>[],
+  search: Readonly<Record<string, string>>,
+): Promise<Result<readonly Settled[]>> {
+  const stamps = await allOf(ctx, STAMPS, search);
+  if (!stamps.ok) {
+    return stamps;
+  }
+  const taxes = credits.some(({ credit }) => areTaxed(credit.source.lines))
+    ? await readTaxes(ctx)
+    : ok([]);
+  if (!taxes.ok) {
+    return taxes;
+  }
+  const times = new Map(
+    stamps.value.map(({ creditid, updated }) => [creditid, updated]),
+  );
+  return ok(
+    credits.map(one => ({
+      ...one,
+      taxes: taxes.value,
+      updatedAt: times.get(one.credit.id),
+    })),
+  );
+}
+
 /** Every credit, of one client or of all, with what it was used for. */
 async function readCredits(
   ctx: CallContext,
@@ -150,24 +200,28 @@ async function readCredits(
   const search =
     clientId === undefined ? {} : { 'search[clientid]': String(clientId) };
   const credits = await allOf(ctx, CREDITS, search);
-  if (!credits.ok) {
-    return credits;
-  }
   // Without a credit nothing can be used.
-  const uses =
-    credits.value.length === 0 ? ok([]) : await allOf(ctx, USES, search);
-  return uses.ok ? ok(settled(credits.value, uses.value)) : uses;
+  if (!credits.ok || credits.value.length === 0) {
+    return credits.ok ? ok([]) : credits;
+  }
+  const uses = await allOf(ctx, USES, search);
+  return uses.ok
+    ? await completed(ctx, settled(credits.value, uses.value), search)
+    : uses;
 }
 
-const MONEY = ['prepayment', 'overpayment'];
-const isMoney = ({ credit }: Settled): boolean =>
+/** The types of credit that are money the client paid. */
+export const MONEY = ['prepayment', 'overpayment'];
+export const isMoney = ({ credit }: Pick<Settled, 'credit'>): boolean =>
   MONEY.includes(credit.source.credit_type);
 
 /** The lines of a credit and what they come to. */
-function linesOf({ source, currency, minor: total }: CreditOf) {
-  const lines = source.lines.map(line =>
-    lineFrom(line.taskno, line, minorIn(currency)),
-  );
+function linesOf({ credit, taxes }: Settled) {
+  const { source, currency, minor: total } = credit;
+  const lines = source.lines.map(line => ({
+    ...lineFrom(line.taskno, line, minorIn(currency)),
+    taxRateId: taxOf(line, taxes),
+  }));
   const subtotal = sumOf(lines);
   return {
     taxMode: areTaxed(source.lines) ? 'exclusive' : 'none',
@@ -190,10 +244,11 @@ export function noteFrom(one: Settled): Mapped<CreditNote> {
       number: credit.source.credit_number,
       contactId: customerId(credit.clientid),
       status: balance === 0 ? 'closed' : 'open',
+      updatedAt: one.updatedAt,
       issueDate: credit.date,
       currency: credit.currency,
       memo: credit.source.notes,
-      ...linesOf(credit),
+      ...linesOf(one),
       balance,
       allocations: used.map(({ invoiceId, ...rest }) => ({
         documentId: invoiceId,
@@ -216,6 +271,7 @@ export function moneyFrom(one: Settled): Mapped<Payment> {
     present({
       id: creditId(credit.id),
       status: 'posted',
+      updatedAt: one.updatedAt,
       contactId: customerId(credit.clientid),
       date: credit.date,
       currency: credit.currency,

@@ -10,132 +10,245 @@
     "body": {
       "response": {
         "result": {
-          "bill": {
-            "id": 105,
-            "vendor": {
-              "vendorid": 806,
-              "vendor_name": "Sample Vendor One",
-              "vis_state": 0
+          "taxes": [
+            {
+              "id": 21,
+              "taxid": 21,
+              "accounting_systemid": "ACCT1",
+              "updated": "2026-01-02 09:30:00",
+              "name": "State tax",
+              "number": null,
+              "amount": "8.25",
+              "compound": false
             },
-            "bill_number": "B-1",
-            "issue_date": "2026-01-10",
-            "due_date": "2026-02-09",
-            "due_offset_days": 30,
-            "currency_code": "USD",
-            "language": "en",
-            "status": "partial",
-            "amount": {
-              "amount": "109.99",
-              "code": "USD"
+            {
+              "id": 22,
+              "taxid": 22,
+              "accounting_systemid": "ACCT1",
+              "updated": "2026-01-02 09:30:00",
+              "name": "City tax",
+              "number": null,
+              "amount": "1.5",
+              "compound": false
             },
-            "tax_amount": {
-              "amount": "12.00",
-              "code": "USD"
+            {
+              "id": 23,
+              "taxid": 23,
+              "accounting_systemid": "ACCT1",
+              "updated": "2026-01-02 09:30:00",
+              "name": "GST",
+              "number": null,
+              "amount": "5",
+              "compound": false
             },
-            "total_amount": {
-              "amount": "121.99",
-              "code": "USD"
-            },
-            "paid": {
-              "amount": "40.00",
-              "code": "USD"
-            },
-            "outstanding": {
-              "amount": "81.99",
-              "code": "USD"
-            },
-            "bill_payments": [
-              {
-                "id": 59,
-                "billid": 105,
-                "amount": {
-                  "amount": "40.00",
-                  "code": "USD"
-                },
-                "paid_date": "2026-01-20",
-                "payment_type": "Check",
-                "note": "Check 7",
-                "matched_with_expense": false,
+            {
+              "id": 24,
+              "taxid": 24,
+              "accounting_systemid": "ACCT1",
+              "updated": "2026-01-02 09:30:00",
+              "name": "Sales tax",
+              "number": null,
+              "amount": "10",
+              "compound": false
+            }
+          ],
+          "page": 1,
+          "pages": 1,
+          "per_page": 100,
+          "total": 4
+        }
+      }
+    }
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "bill": {
+              "id": 105,
+              "vendor": {
+                "vendorid": 806,
+                "vendor_name": "Sample Vendor One",
                 "vis_state": 0
-              }
-            ],
-            "attachment": null,
-            "overall_category": "Office Supplies",
-            "overall_description": "Paper",
-            "lines": [
-              {
-                "id": 1,
-                "list_index": 1,
-                "description": "Paper",
-                "quantity": "3",
-                "unit_cost": {
-                  "amount": "33.33",
-                  "code": "USD"
-                },
-                "amount": {
-                  "amount": "99.99",
-                  "code": "USD"
-                },
-                "total_amount": {
-                  "amount": "111.99",
-                  "code": "USD"
-                },
-                "category": {
-                  "account_uuid": null,
-                  "category": "Office Supplies",
-                  "categoryid": 12,
-                  "id": 12,
-                  "parentid": 11,
-                  "is_cogs": false,
+              },
+              "bill_number": "B-1",
+              "issue_date": "2026-01-10",
+              "due_date": "2026-02-09",
+              "due_offset_days": 30,
+              "currency_code": "USD",
+              "language": "en",
+              "status": "partial",
+              "amount": {
+                "amount": "109.99",
+                "code": "USD"
+              },
+              "tax_amount": {
+                "amount": "12.50",
+                "code": "USD"
+              },
+              "total_amount": {
+                "amount": "122.49",
+                "code": "USD"
+              },
+              "paid": {
+                "amount": "40.00",
+                "code": "USD"
+              },
+              "outstanding": {
+                "amount": "82.49",
+                "code": "USD"
+              },
+              "bill_payments": [
+                {
+                  "id": 59,
+                  "billid": 105,
+                  "amount": {
+                    "amount": "40.00",
+                    "code": "USD"
+                  },
+                  "paid_date": "2026-01-20",
+                  "payment_type": "Check",
+                  "note": "Check 7",
+                  "matched_with_expense": false,
                   "vis_state": 0
+                }
+              ],
+              "attachment": null,
+              "overall_category": "Office Supplies",
+              "overall_description": "Paper",
+              "lines": [
+                {
+                  "id": 1,
+                  "list_index": 1,
+                  "description": "Paper",
+                  "quantity": "3",
+                  "unit_cost": {
+                    "amount": "33.33",
+                    "code": "USD"
+                  },
+                  "amount": {
+                    "amount": "99.99",
+                    "code": "USD"
+                  },
+                  "total_amount": {
+                    "amount": "111.99",
+                    "code": "USD"
+                  },
+                  "category": {
+                    "account_uuid": null,
+                    "category": "Office Supplies",
+                    "categoryid": 12,
+                    "id": 12,
+                    "parentid": 11,
+                    "is_cogs": false,
+                    "vis_state": 0
+                  },
+                  "tax_name1": "GST",
+                  "tax_percent1": "5",
+                  "tax_amount1": "4.9995",
+                  "tax_name2": "PST",
+                  "tax_percent2": "7",
+                  "tax_amount2": "6.9993"
                 },
-                "tax_name1": "GST",
-                "tax_percent1": "5",
-                "tax_amount1": "4.9995",
-                "tax_name2": "PST",
-                "tax_percent2": "7",
-                "tax_amount2": "6.9993"
+                {
+                  "id": 2,
+                  "list_index": 2,
+                  "description": "Ink",
+                  "quantity": "1",
+                  "unit_cost": {
+                    "amount": "10.00",
+                    "code": "USD"
+                  },
+                  "amount": {
+                    "amount": "10.00",
+                    "code": "USD"
+                  },
+                  "total_amount": {
+                    "amount": "10.50",
+                    "code": "USD"
+                  },
+                  "category": {
+                    "account_uuid": null,
+                    "category": "Office Supplies",
+                    "categoryid": 12,
+                    "id": 12,
+                    "parentid": 11,
+                    "is_cogs": false,
+                    "vis_state": 0
+                  },
+                  "tax_name1": "GST",
+                  "tax_percent1": "5",
+                  "tax_amount1": "0.50",
+                  "tax_name2": null,
+                  "tax_percent2": null,
+                  "tax_amount2": null
+                }
+              ],
+              "created_at": "2026-01-10 14:00:00",
+              "updated_at": "2026-01-20 14:00:00",
+              "vis_state": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "journal_entry_accounts": [
+              {
+                "account_uuid": "a1000000-0000-4000-8000-000000000003",
+                "account_name": "Sales",
+                "account_number": "5003",
+                "account_type": "income",
+                "account_sub_type": "Income",
+                "system_account_name": null,
+                "auto_created": true,
+                "balance": "0.000",
+                "currency_code": null,
+                "state": "active",
+                "sub_accounts": []
               },
               {
-                "id": 2,
-                "list_index": 2,
-                "description": "Ink",
-                "quantity": "1",
-                "unit_cost": {
-                  "amount": "10.00",
-                  "code": "USD"
-                },
-                "amount": {
-                  "amount": "10.00",
-                  "code": "USD"
-                },
-                "total_amount": {
-                  "amount": "10.00",
-                  "code": "USD"
-                },
-                "category": {
-                  "account_uuid": null,
-                  "category": "Office Supplies",
-                  "categoryid": 12,
-                  "id": 12,
-                  "parentid": 11,
-                  "is_cogs": false,
-                  "vis_state": 0
-                },
-                "tax_name1": null,
-                "tax_percent1": null,
-                "tax_amount1": null,
-                "tax_name2": null,
-                "tax_percent2": null,
-                "tax_amount2": null
+                "account_uuid": "a1000000-0000-4000-8000-000000000011",
+                "account_name": "Office Supplies",
+                "account_number": "5011",
+                "account_type": "expense",
+                "account_sub_type": "Operating Expense",
+                "system_account_name": null,
+                "auto_created": true,
+                "balance": "0.000",
+                "currency_code": null,
+                "state": "active",
+                "sub_accounts": []
+              },
+              {
+                "account_uuid": "a1000000-0000-4000-8000-000000000012",
+                "account_name": "Rent",
+                "account_number": "5012",
+                "account_type": "expense",
+                "account_sub_type": "Operating Expense",
+                "system_account_name": null,
+                "auto_created": true,
+                "balance": "0.000",
+                "currency_code": null,
+                "state": "active",
+                "sub_accounts": []
               }
-            ],
-            "created_at": "2026-01-10 14:00:00",
-            "updated_at": "2026-01-20 14:00:00",
-            "vis_state": 0
+            ]
           }
         }
       }
     }
-  }
+  ]
 }

@@ -33,3 +33,8 @@ const STATUSES: Readonly<Record<number, RecordStatus>> = {
 /** The unified status, or nothing for a deleted record. */
 export const statusOf = (visState: number): RecordStatus | undefined =>
   STATUSES[visState];
+
+/** A record as FreshBooks gives it, left out when it is deleted. */
+export const notDeleted = <V extends { readonly vis_state: number }>(
+  source: V,
+): Mapped<V> => (statusOf(source.vis_state) === undefined ? LEFT_OUT : source);

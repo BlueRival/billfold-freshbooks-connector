@@ -16,15 +16,17 @@ import type {
   ObjectHandler,
   Result,
 } from '@billfold/server/connector';
-import type { ListQuery } from '@billfold/server';
+import type { Instant, ListQuery } from '@billfold/server';
 import { z } from 'zod';
 import { LEFT_OUT } from './map/common';
 import type { Mapped } from './map/common';
+import { updatedMin } from './map/times';
 import { accountRead } from './request';
 
 /** What a list needs of a record. */
 interface Kept {
   readonly status: string;
+  readonly updatedAt?: string;
 }
 
 /** The records of one address of the account. */
@@ -39,6 +41,8 @@ export interface Endpoint<V, R> {
   readonly query?: Readonly<Record<string, string>>;
   /** What only the list asks for, for example a filter. */
   readonly listQuery?: Readonly<Record<string, string>>;
+  /** True when the list takes `search[updated_min]`. Another one ignores it. */
+  readonly searches?: boolean;
   readonly schema: z.ZodType<V>;
   readonly map: (record: V) => Mapped<R>;
 }
@@ -57,21 +61,30 @@ const MOST = 100;
 const cursorOf = (cursor: string | undefined): Result<Cursor> =>
   cursor === undefined ? ok(START) : decodeCursor(cursor, Cursor);
 
-/** The records the caller asked for, or nothing when one of them could not be mapped. */
+/** The records without those left out, or a failure when one of them could not be mapped. */
+export function mapped<R>(records: readonly Mapped<R>[]): Result<readonly R[]> {
+  return records.includes(undefined)
+    ? err(createError('response_invalid'))
+    : ok(
+        records.flatMap(one =>
+          one === LEFT_OUT || one === undefined ? [] : [one],
+        ),
+      );
+}
+
+/** The records the caller asked for, or a failure when one of them could not be mapped. */
 export function kept<R extends Kept>(
   records: readonly Mapped<R>[],
   { includeArchived }: ListQuery,
 ): Result<readonly R[]> {
-  if (records.includes(undefined)) {
-    return err(createError('response_invalid'));
-  }
-  return ok(
-    records
-      .flatMap(one => (one === LEFT_OUT || one === undefined ? [] : [one]))
-      .filter(
-        ({ status }) => includeArchived === true || status !== 'archived',
-      ),
-  );
+  const all = mapped(records);
+  return all.ok
+    ? ok(
+        all.value.filter(
+          ({ status }) => includeArchived === true || status !== 'archived',
+        ),
+      )
+    : all;
 }
 
 /** The one record that was read. */
@@ -115,36 +128,54 @@ const one = <V, R>({ names: [, name], schema, map }: Endpoint<V, R>) =>
 
 type Reads<R> = Required<Pick<ObjectHandler<R, never, never>, 'list' | 'get'>>;
 
+/** Which page of an address, and since when its records changed. */
+interface Asked {
+  readonly page: number;
+  readonly pageSize?: number | undefined;
+  readonly since?: Instant | undefined;
+}
+
 /** One address of a list: how to ask for a page of it, and how to read the answer. */
 interface Part<R> {
-  readonly request: (
-    ctx: CallContext,
-    page: number,
-    size: number | undefined,
-  ) => HttpRequest;
+  readonly request: (ctx: CallContext, asked: Asked) => HttpRequest;
   readonly schema: z.ZodType<{
     readonly more: boolean;
     readonly records: readonly Mapped<R>[];
   }>;
+  /** When a record changed, for an address that cannot be asked for it. */
+  readonly changedAt?: (record: R) => string | undefined;
 }
 
 // The ids of accounting records are whole numbers.
 const ID = /^[1-9][0-9]*$/;
 
+const searchOf = (
+  searches: boolean | undefined,
+  since: Instant | undefined,
+): object =>
+  searches === true && since !== undefined
+    ? { 'search[updated_min]': updatedMin(since) }
+    : {};
+
 /** An address as a part of a list. */
-export const partOf = <V, R>(endpoint: Endpoint<V, R>): Part<R> => ({
-  request: (ctx, page, size = MOST) =>
+export const partOf = <V, R>(
+  endpoint: Endpoint<V, R>,
+  changedAt: (record: R) => string | undefined,
+): Part<R> => ({
+  request: (ctx, { page, pageSize = MOST, since }) =>
     accountRead(ctx, {
       path: endpoint.path,
       operation: `${endpoint.type}.list`,
       query: {
         ...endpoint.query,
         ...endpoint.listQuery,
+        ...searchOf(endpoint.searches, since),
         page: String(page),
-        per_page: String(Math.min(size, MOST)),
+        per_page: String(Math.min(pageSize, MOST)),
       },
     }),
   schema: listed(endpoint),
+  ...(endpoint.searches === true ? {} : { changedAt }),
 });
 
 /** The next page of this address, else the start of the next address, else none. */
@@ -156,28 +187,64 @@ function nextOf(at: Cursor, more: boolean, parts: number): object {
   return part < parts ? { nextCursor: encodeCursor({ ...START, part }) } : {};
 }
 
-/** Lists each address to its end, in the order given. */
-export function listOf<R extends Kept>(
+/** Whether a record changed since a moment. One without a time counts as changed. */
+const isSince =
+  <R>({ changedAt }: Part<R>, since: Instant | undefined) =>
+  (record: Mapped<R>): boolean => {
+    const isRecord = record !== undefined && record !== LEFT_OUT;
+    const changed = isRecord ? changedAt?.(record) : undefined;
+    return (
+      since === undefined ||
+      changed === undefined ||
+      Date.parse(changed) >= Date.parse(since)
+    );
+  };
+
+interface Walked<R> {
+  readonly records: readonly Mapped<R>[];
+  readonly next: object;
+}
+
+/** Reads one page. Each address is read to its end, in the order given. */
+export async function walk<R>(
+  ctx: CallContext,
   parts: readonly Part<R>[],
-): Reads<R>['list'] {
-  return async (ctx, query) => {
-    const at = cursorOf(query.cursor);
-    const part = at.ok ? parts[at.value.part] : undefined;
-    if (!at.ok || part === undefined) {
-      return at.ok ? err(createError('cursor_expired')) : at;
-    }
-    const request = part.request(ctx, at.value.page, query.pageSize);
-    const found = await ctx.http.json(request, part.schema);
+  {
+    cursor,
+    ...asked
+  }: Omit<Asked, 'page'> & { readonly cursor?: string | undefined },
+): Promise<Result<Walked<R>>> {
+  const at = cursorOf(cursor);
+  const part = at.ok ? parts[at.value.part] : undefined;
+  if (!at.ok || part === undefined) {
+    return at.ok ? err(createError('cursor_expired')) : at;
+  }
+  const request = part.request(ctx, { ...asked, page: at.value.page });
+  const found = await ctx.http.json(request, part.schema);
+  if (!found.ok) {
+    return found;
+  }
+  const { more, records } = found.value.value;
+  return ok({
+    records: records.filter(isSince(part, asked.since)),
+    next: nextOf(at.value, more, parts.length),
+  });
+}
+
+/** Lists the records of each address. */
+export const listOf =
+  <R extends Kept>(parts: readonly Part<R>[]): Reads<R>['list'] =>
+  async (ctx, query) => {
+    const found = await walk(ctx, parts, {
+      ...query,
+      since: query.modifiedSince,
+    });
     if (!found.ok) {
       return found;
     }
-    const { more, records } = found.value.value;
-    const items = kept(records, query);
-    return items.ok
-      ? ok({ items: items.value, ...nextOf(at.value, more, parts.length) })
-      : items;
+    const items = kept(found.value.records, query);
+    return items.ok ? ok({ items: items.value, ...found.value.next }) : items;
   };
-}
 
 /** The read by id of one address of the account. */
 export const getOf =
@@ -195,10 +262,13 @@ export const getOf =
     return found.ok ? recordOf(found.value.value) : found;
   };
 
+/** When a unified record changed. */
+export const updatedAt = ({ updatedAt: at }: Kept): string | undefined => at;
+
 /** The list and the read by id of one address of the account. */
 export const readsOf = <V, R extends Kept>(
   endpoint: Endpoint<V, R>,
 ): Reads<R> => ({
-  list: listOf([partOf(endpoint)]),
+  list: listOf([partOf(endpoint, updatedAt)]),
   get: getOf(endpoint),
 });

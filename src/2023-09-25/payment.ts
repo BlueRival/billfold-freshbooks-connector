@@ -4,8 +4,7 @@
 // payment_or_credit=invoice, which "returns payments": money that went onto a credit of the client is
 // not on an invoice, and comes with the credit notes. A payment with from_credit was "converted from a
 // Credit on a Client's account". It is no money received, so it is left out.
-// FreshBooks gives no account that the money went into. The time zone of `updated` is not known, so it
-// is left out.
+// FreshBooks gives no account that the money went into.
 
 import { CurrencyCode, Payment } from '@billfold/server';
 import type { HandlerOf } from '@billfold/server/connector';
@@ -13,6 +12,8 @@ import { z } from 'zod';
 import { LEFT_OUT, customerId, present, statusOf } from './map/common';
 import type { Mapped } from './map/common';
 import { Money, minorIn } from './map/money';
+import { deletedOf } from './deleted';
+import { NewYorkTime } from './map/times';
 import { readsOf } from './reads';
 
 const Source = z.object({
@@ -24,6 +25,7 @@ const Source = z.object({
   from_credit: z.boolean().nullish(),
   note: z.string().nullish(),
   vis_state: z.int(),
+  updated: NewYorkTime.nullish(),
 });
 type Source = z.infer<typeof Source>;
 
@@ -53,15 +55,27 @@ export function paymentFrom(source: Source): Mapped<Payment> {
         },
       ],
       unallocated: 0,
+      updatedAt: source.updated,
     }),
   ).data;
 }
 
-export const payments: HandlerOf<'payment'> = readsOf({
-  path: 'payments/payments',
-  names: ['payments', 'payment'],
-  type: 'payment',
-  listQuery: { 'search[payment_or_credit]': 'invoice' },
-  schema: Source,
-  map: paymentFrom,
-});
+export const payments: HandlerOf<'payment'> = {
+  ...readsOf({
+    path: 'payments/payments',
+    names: ['payments', 'payment'],
+    type: 'payment',
+    searches: true,
+    listQuery: { 'search[payment_or_credit]': 'invoice' },
+    schema: Source,
+    map: paymentFrom,
+  }),
+  listDeleted: deletedOf([
+    {
+      path: 'payments/payments',
+      names: ['payments', 'payment'],
+      type: 'payment',
+      searches: true,
+    },
+  ]),
+};

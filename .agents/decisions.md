@@ -67,9 +67,14 @@
   credit used on an invoice is a payment with `from_credit` true, and nothing in it names the credit it came from. `paid`
   of a credit stays its full amount after it is used. Only the balance of all credits of a client is given
   (`include[]=credit_balance`).
-- Times have no zone in them. `updated` of a client is the time in New York (5 hours behind UTC in December, and 4 in
-  the summer example on the page). `signup_date` of a client, and `created_at` and `updated_at` of a vendor, are UTC.
-  No record has times yet (issue 10): the other records are still to be tried.
+- Times have no zone in them. `updated` and `created_at` of clients, invoices, items, payments and taxes are the time in
+  New York, and `search[updated_min]` of their lists is in the same zone, to the second, and takes in that second.
+  `signup_date` of a client, and `created_at` and `updated_at` of bills and vendors, are UTC, and their lists ignore the
+  filter. Bill payments and credit notes have no time.
+- In autumn one hour comes twice in New York. A time in it is read as the first, and the filter then asks from an hour
+  before, so no change is missed.
+- `search[vis_state]=1` lists the deleted clients, vendors, items, invoices, payments, bills and bill payments, with the
+  time of the deletion, apart from bill payments. A deleted tax is gone.
 
 ## Not settled
 

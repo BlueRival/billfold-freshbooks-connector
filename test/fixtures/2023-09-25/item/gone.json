@@ -1,0 +1,30 @@
+{
+  "source": "https://www.freshbooks.com/api/active_deleted",
+  "operation": "list_deleted",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "items": [
+            {
+              "id": 99,
+              "updated": "2026-01-20 09:30:00",
+              "vis_state": 1
+            }
+          ],
+          "page": 1,
+          "pages": 1,
+          "per_page": 100,
+          "total": 1
+        }
+      }
+    }
+  },
+  "input": {
+    "since": "2026-01-15T00:00:00Z"
+  }
+}

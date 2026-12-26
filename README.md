@@ -38,6 +38,8 @@ rates, the contacts, the invoices and bills with the payments on them, the journ
 - The trial balance, the balance sheet, the profit and loss and the general ledger are on the accrual basis. The profit
   and loss counts the taxes of bills as an expense, as the trial balance of FreshBooks does; the profit and loss of
   FreshBooks leaves them out.
+- Lists give what changed since a moment for contacts, items, tax rates, invoices, payments and bills. The list of what was
+  deleted has all of these but tax rates, and payments of bills.
 - Payments are those on invoices. Money that went onto a credit of a client, and a payment made from a credit, are not
   listed. A payment does not say which account the money went into.
 - An account whose category the connector does not know gets the general type of its part of the books.

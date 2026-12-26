@@ -86,6 +86,8 @@ describe('a contact', () => {
     const { value, sent } = await read('customer:806', { client: CLIENT });
     expect(value).toEqual({
       id: 'customer:806',
+      createdAt: '2026-01-05T14:00:00.000Z',
+      updatedAt: '2026-01-05T14:00:00.000Z',
       status: 'active',
       name: 'Sample Client One',
       isCustomer: true,
@@ -125,6 +127,8 @@ describe('a contact', () => {
     const { value, sent } = await read('vendor:806', { bill_vendor: VENDOR });
     expect(value).toEqual({
       id: 'vendor:806',
+      createdAt: '2026-01-05T14:00:00.000Z',
+      updatedAt: '2026-01-05T14:00:00.000Z',
       status: 'active',
       name: 'Sample Vendor One',
       isCustomer: false,

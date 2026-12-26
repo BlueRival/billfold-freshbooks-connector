@@ -10,7 +10,7 @@
 // - Discount: one for the whole invoice, read as a line of its own with a negative amount. In the
 //   page's example it comes off before tax: a discount_total of -5.00 at 5 percent, and a total of 104.50.
 // - A surcharge is in the answers and not on the page, so an invoice that has one is refused.
-// The time zone of `updated` and `created_at` is not known, so both are left out.
+// - A payment on an invoice changes its `updated` too.
 
 import { CurrencyCode, Invoice } from '@billfold/server';
 import type { DocumentStatus } from '@billfold/server';
@@ -20,6 +20,8 @@ import { LEFT_OUT, customerId, present, statusOf } from './map/common';
 import type { Mapped } from './map/common';
 import { Money, minorIn } from './map/money';
 import type { Minor } from './map/money';
+import { deletedOf } from './deleted';
+import { NewYorkTime } from './map/times';
 import { readsOf } from './reads';
 
 const Text = z.string().nullish();
@@ -45,6 +47,8 @@ const Source = z.object({
   currency_code: CurrencyCode,
   status: z.int().min(0).max(8),
   vis_state: z.int(),
+  created_at: NewYorkTime.nullish(),
+  updated: NewYorkTime.nullish(),
   po_number: Text,
   notes: Text,
   amount: Money,
@@ -129,15 +133,28 @@ export function invoiceFrom(source: Source): Mapped<Invoice> {
       lines: lines.map(line => ({ ...present(line), tracking: [] })),
       ...totalsOf(source, lines),
       balance,
+      createdAt: source.created_at,
+      updatedAt: source.updated,
     }),
   ).data;
 }
 
-export const invoices: HandlerOf<'invoice'> = readsOf({
-  path: 'invoices/invoices',
-  names: ['invoices', 'invoice'],
-  type: 'invoice',
-  query: { 'include[]': 'lines' },
-  schema: Source,
-  map: invoiceFrom,
-});
+export const invoices: HandlerOf<'invoice'> = {
+  ...readsOf({
+    path: 'invoices/invoices',
+    names: ['invoices', 'invoice'],
+    type: 'invoice',
+    searches: true,
+    query: { 'include[]': 'lines' },
+    schema: Source,
+    map: invoiceFrom,
+  }),
+  listDeleted: deletedOf([
+    {
+      path: 'invoices/invoices',
+      names: ['invoices', 'invoice'],
+      type: 'invoice',
+      searches: true,
+    },
+  ]),
+};

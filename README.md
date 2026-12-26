@@ -45,6 +45,7 @@ rates, the contacts, the invoices and bills with the payments on them, the journ
   first, so what is left of all credits of a client adds up to what FreshBooks shows.
 - A prepayment and an overpayment are payments, with an id that starts with `credit:`, and what is not used yet is
   unallocated. A payment made from a credit is an allocation of that credit, not a payment.
+- A payment does not say which account the money went into.
 - The aged receivables are refused while an invoice or a credit in another currency is open, since FreshBooks gives no
   exchange rate.
 - An account whose category the connector does not know gets the general type of its part of the books.

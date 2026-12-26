@@ -134,6 +134,6 @@ export const accounts: HandlerOf<'account'> = {
     const account = found.value.find(({ account_uuid: uuid }) => uuid === id);
     return account === undefined
       ? err(createError('not_found'))
-      : recordOf(accountFrom(account));
+      : recordOf(ok(accountFrom(account)));
   },
 };

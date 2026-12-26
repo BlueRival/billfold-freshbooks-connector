@@ -142,6 +142,6 @@ export const journalEntries: HandlerOf<'journal_entry'> = {
       operation: 'journal_entry.get',
       headers: HEADERS,
     });
-    return found.ok ? recordOf(found.value) : found;
+    return recordOf(found);
   },
 };

@@ -1,4 +1,4 @@
-// Reads items.
+// Reads, creates and changes items.
 // Written from https://www.freshbooks.com/api/items. An item is what an invoice line is filled from,
 // so it has a sales side only. One with an inventory count is inventory; FreshBooks does not say
 // whether another one is a product or a service, so it is non_inventory. tax1 and tax2 are the ids of
@@ -6,13 +6,18 @@
 // leaves taxRateId out.
 
 import { Item as UnifiedItem } from '@billfold/server';
+import type { ItemUpdate } from '@billfold/server';
 import type { HandlerOf } from '@billfold/server/connector';
 import { z } from 'zod';
+import { VIS_STATES, given } from './map/body';
+import type { Body } from './map/body';
 import { LEFT_OUT, present, statusOf } from './map/common';
 import type { Mapped } from './map/common';
 import { deletedOf } from './deleted';
 import { NewYorkTime } from './map/times';
 import { readsOf } from './reads';
+import type { Endpoint } from './reads';
+import { changeOne, createOne } from './writes';
 
 const Item = z.object({
   id: z.int(),
@@ -62,19 +67,38 @@ export function itemFrom(item: Item): Mapped<UnifiedItem> {
   ).data;
 }
 
+const ITEMS: Endpoint<Item, UnifiedItem> = {
+  path: 'items/items',
+  names: ['items', 'item'],
+  type: 'item',
+  searches: true,
+  schema: Item,
+  map: itemFrom,
+};
+
+/** The fields given, under their FreshBooks names. A tax rate that is given is the only one. */
+function itemBody({ sales, status, ...fields }: ItemUpdate): Body {
+  const { unitPrice, taxRateId } = sales ?? {};
+  return given({
+    name: fields.name,
+    sku: fields.code,
+    description: fields.description,
+    unit_cost: unitPrice === undefined ? undefined : { amount: unitPrice },
+    tax1: taxRateId,
+    tax2: taxRateId === undefined ? undefined : 0,
+    vis_state: status === undefined ? undefined : VIS_STATES[status],
+  });
+}
+
 export const items: HandlerOf<'item'> = {
-  ...readsOf({
-    path: 'items/items',
-    names: ['items', 'item'],
-    type: 'item',
-    searches: true,
-    schema: Item,
-    map: itemFrom,
-  }),
+  ...readsOf(ITEMS),
+  create: async (ctx, input) => await createOne(ctx, ITEMS, itemBody(input)),
+  update: async (ctx, id, changes) =>
+    await changeOne(ctx, ITEMS, { id, body: itemBody(changes) }),
   listDeleted: deletedOf([
     {
-      path: 'items/items',
-      names: ['items', 'item'],
+      path: ITEMS.path,
+      names: ITEMS.names,
       type: 'item',
       searches: true,
     },

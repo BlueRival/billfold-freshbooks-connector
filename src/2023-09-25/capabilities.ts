@@ -1,5 +1,5 @@
 // What this adapter can do with each type of record, in the unified model's terms.
-// Every record is read only for now. The reasons for each field are in the header of its handler.
+// The reasons for each field are in the header of its handler.
 
 import type { FieldCapability } from '@billfold/server';
 
@@ -31,6 +31,17 @@ const READS = {
 // FreshBooks does not say that every change of a record moves its time.
 const CHANGES = { ...READS, modifiedSince: 'best_effort' } as const;
 
+const WRITE = { read: true, create: 'optional', update: 'optional' } as const;
+const NEW = { read: true, create: 'required', update: 'unsupported' } as const;
+const STATUS = {
+  read: true,
+  create: 'unsupported',
+  update: 'optional',
+} as const;
+
+// FreshBooks cuts a longer text without an error (test company, 2026-12-26).
+const text = (maxLength: number) => ({ ...WRITE, maxLength });
+
 const TIMES = ['version', 'createdAt', 'updatedAt'] as const;
 
 export const ACCOUNT = {
@@ -41,69 +52,89 @@ export const ACCOUNT = {
   ),
 } as const;
 
+// A client and a vendor hold texts of other lengths, which the cases say. A country is any text, and one
+// that is a code is read as countryCode too.
+const kindsOf = (...values: readonly string[]) => ({
+  ...WRITE,
+  create: 'required' as const,
+  values,
+});
+
 export const CONTACT = {
   ...CHANGES,
-  fields: readOnly(
-    [
-      'id',
-      'createdAt',
-      'updatedAt',
-      'status',
-      'name',
-      'isCustomer',
-      'isVendor',
-      'companyName',
-      'firstName',
-      'lastName',
-      'email',
-      'phone',
-      'website',
-      'taxNumber',
-      'currency',
-      'accountNumber',
-      'addresses',
-      'addresses.kind',
-      'addresses.line1',
-      'addresses.line2',
-      'addresses.city',
-      'addresses.region',
-      'addresses.postalCode',
-      'addresses.country',
-      'addresses.countryCode',
-    ],
-    ['version', 'addresses.line3'],
-  ),
-} as const;
+  fields: {
+    ...readOnly(
+      ['id', 'createdAt', 'updatedAt', 'companyName', 'addresses.countryCode'],
+      ['version', 'addresses.line3'],
+    ),
+    status: STATUS,
+    name: { ...text(255), create: 'required' as const },
+    isCustomer: NEW,
+    isVendor: NEW,
+    firstName: text(255),
+    lastName: text(255),
+    email: text(255),
+    phone: text(25),
+    website: text(255),
+    taxNumber: text(30),
+    currency: WRITE,
+    accountNumber: text(20),
+    addresses: WRITE,
+    'addresses.kind': kindsOf('billing', 'shipping'),
+    'addresses.line1': text(50),
+    'addresses.line2': text(50),
+    'addresses.city': text(50),
+    'addresses.region': text(50),
+    'addresses.postalCode': text(13),
+    'addresses.country': text(50),
+  },
+  cases: [
+    {
+      when: { isCustomer: true },
+      fields: {
+        firstName: text(50),
+        lastName: text(50),
+        email: text(100),
+        website: UNREAD,
+        accountNumber: UNREAD,
+        'addresses.line2': text(255),
+      },
+    },
+    {
+      when: { isVendor: true },
+      fields: { taxNumber: UNREAD, 'addresses.kind': kindsOf('billing') },
+    },
+  ],
+};
 
+// An item with an inventory count is not made here: the unified item has no count to write.
 export const ITEM = {
   ...CHANGES,
-  fields: readOnly(
-    [
-      'id',
-      'updatedAt',
-      'status',
-      'name',
-      'code',
-      'description',
-      'type',
-      'sales',
-      'sales.unitPrice',
-      'sales.taxRateId',
-      'quantityOnHand',
-    ],
-    [
-      'version',
-      'createdAt',
-      'sales.accountId',
-      'sales.description',
-      'purchase',
-      'purchase.unitPrice',
-      'purchase.accountId',
-      'purchase.taxRateId',
-      'purchase.description',
-    ],
-  ),
-} as const;
+  fields: {
+    ...readOnly(
+      ['id', 'updatedAt', 'quantityOnHand'],
+      [
+        'version',
+        'createdAt',
+        'sales.accountId',
+        'sales.description',
+        'purchase',
+        'purchase.unitPrice',
+        'purchase.accountId',
+        'purchase.taxRateId',
+        'purchase.description',
+      ],
+    ),
+    status: STATUS,
+    name: { ...text(255), create: 'required' as const },
+    code: text(255),
+    description: WRITE,
+    type: { ...NEW, values: ['non_inventory'] },
+    sales: WRITE,
+    'sales.unitPrice': WRITE,
+    'sales.taxRateId': WRITE,
+  },
+};
 
 export const TAX_RATE = {
   ...CHANGES,

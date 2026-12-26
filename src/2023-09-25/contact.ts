@@ -1,4 +1,4 @@
-// Reads clients and vendors as contacts.
+// Reads, creates and changes clients and vendors as contacts.
 // Written from https://www.freshbooks.com/api/clients and https://www.freshbooks.com/api/vendors
 // (opened 2026-12-26), and from answers of an empty test company the same day.
 // FreshBooks keeps the two apart, so each is one contact with one role, and its id names the role:
@@ -9,8 +9,12 @@
 // address and the s_ fields the shipping address. A vendor always has a name, and one address.
 
 import { Contact, CountryCode, CurrencyCode } from '@billfold/server';
-import { createError, err } from '@billfold/server/connector';
-import type { HandlerOf } from '@billfold/server/connector';
+import { createError, err, ok } from '@billfold/server/connector';
+import type {
+  CallContext,
+  HandlerOf,
+  Result,
+} from '@billfold/server/connector';
 import { z } from 'zod';
 import {
   LEFT_OUT,
@@ -20,10 +24,15 @@ import {
   vendorId,
 } from './map/common';
 import type { Mapped } from './map/common';
+import { company } from './company';
 import { deletedOf } from './deleted';
+import type { Body } from './map/body';
+import { contactBody } from './map/contact-body';
+import type { Role } from './map/contact-body';
 import { NewYorkTime, UtcTime } from './map/times';
 import { getOf, listOf, partOf, updatedAt } from './reads';
 import type { Endpoint } from './reads';
+import { changeOne, createOne } from './writes';
 
 const Text = z.string().nullish();
 type Text = z.infer<typeof Text>;
@@ -202,10 +211,37 @@ const VENDORS: Endpoint<Vendor, Contact> = {
   map: vendorFrom,
 };
 
-const GETS = new Map([
-  ['customer', getOf(CLIENTS)],
-  ['vendor', getOf(VENDORS)],
-]);
+// The language of what FreshBooks sends to a vendor. The unified contact has none.
+const LANGUAGE = 'en';
+
+const TARGETS = { customer: CLIENTS, vendor: VENDORS } as const;
+const isRole = (text: string): text is Role => text in TARGETS;
+
+/** The role and the number in the id of a contact. */
+function partsOf(id: string) {
+  const [role = '', number = '', ...rest] = id.split(':');
+  return rest.length === 0 && isRole(role) ? { role, number } : undefined;
+}
+
+const GETS = { customer: getOf(CLIENTS), vendor: getOf(VENDORS) } as const;
+
+const unsupported = (issues: ReturnType<typeof contactBody>['issues']) =>
+  err(createError('unsupported', { issues }));
+
+/** What a new vendor must have: "vendor_name", "currency_code" and "language". */
+async function newVendor(ctx: CallContext, body: Body): Promise<Result<Body>> {
+  if (body['currency_code'] !== undefined) {
+    return ok({ language: LANGUAGE, ...body });
+  }
+  const home = await company.get(ctx);
+  return home.ok
+    ? ok({
+        language: LANGUAGE,
+        currency_code: home.value.homeCurrency,
+        ...body,
+      })
+    : home;
+}
 
 export const contacts: HandlerOf<'contact'> = {
   list: listOf([partOf(CLIENTS, updatedAt), partOf(VENDORS, updatedAt)]),
@@ -225,10 +261,36 @@ export const contacts: HandlerOf<'contact'> = {
     },
   ]),
   get: async (ctx, id) => {
-    const [role = '', number = '', ...rest] = id.split(':');
-    const get = rest.length === 0 ? GETS.get(role) : undefined;
-    return get === undefined
+    const parts = partsOf(id);
+    return parts === undefined
       ? err(createError('not_found'))
-      : await get(ctx, number);
+      : await GETS[parts.role](ctx, parts.number);
+  },
+  // Core lets through only a contact with one role.
+  create: async (ctx, input) => {
+    const role = input.isCustomer ? 'customer' : 'vendor';
+    const { body, issues } = contactBody(role, input);
+    if (issues.length > 0) {
+      return unsupported(issues);
+    }
+    if (role === 'customer') {
+      return await createOne(ctx, CLIENTS, body);
+    }
+    const vendor = await newVendor(ctx, body);
+    return vendor.ok ? await createOne(ctx, VENDORS, vendor.value) : vendor;
+  },
+  update: async (ctx, contactId, changes) => {
+    const parts = partsOf(contactId);
+    if (parts === undefined) {
+      return err(createError('not_found'));
+    }
+    const { role, number: id } = parts;
+    const { body, issues } = contactBody(role, changes);
+    if (issues.length > 0) {
+      return unsupported(issues);
+    }
+    return role === 'customer'
+      ? await changeOne(ctx, CLIENTS, { id, body })
+      : await changeOne(ctx, VENDORS, { id, body });
   },
 };

@@ -30,8 +30,13 @@ export function scopesFor(access: Access): string {
   return [...READ_ONLY, ...asked].join(' ');
 }
 
+const isGranted =
+  (right: 'read' | 'write') =>
+  (scopes: readonly string[] | undefined, area: string): boolean =>
+    scopes === undefined || scopes.includes(`user:${area}:${right}`);
+
 /** True when the granted scopes allow reading this area. */
-export const canRead = (
-  scopes: readonly string[] | undefined,
-  area: string,
-): boolean => scopes === undefined || scopes.includes(`user:${area}:read`);
+export const canRead = isGranted('read');
+
+/** True when the granted scopes allow writing this area. */
+export const canWrite = isGranted('write');

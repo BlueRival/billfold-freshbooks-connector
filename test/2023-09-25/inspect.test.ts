@@ -45,4 +45,20 @@ describe('what a company lets a connection read', () => {
     expect('trial_balance' in reports).toBe(types.includes('ledger_line'));
     expect('aged_receivables' in reports).toBe(types.includes('invoice'));
   });
+
+  it.each([
+    [['user:billable_items:read'], false],
+    [['user:billable_items:read', 'user:billable_items:write'], true],
+  ])('with the scopes %j an item can be made: %s', async (scopes, can) => {
+    const ctx = callContext(mockHttp([]).http);
+    const found = await inspect(adapterOf(), {
+      ...ctx,
+      credentials: { ...ctx.credentials, scopes },
+    });
+    const operations = found.ok
+      ? found.value.capabilities.objects.item?.operations
+      : [];
+    expect(operations?.includes('create')).toBe(can);
+    expect(operations?.includes('list')).toBe(true);
+  });
 });

@@ -1,8 +1,10 @@
-// What one company lets this connection read.
+// What one company lets this connection read and write.
 // Written from https://www.freshbooks.com/api/scopes. A user may grant fewer scopes than were asked
-// for, so a type whose scope was not granted is left out of the capabilities. The pages do not say
+// for, so a type whose scope was not granted is left out of the capabilities, and one that was granted
+// only with `:read` keeps its reads. The pages do not say
 // which scope the chart of accounts needs. It is a report, so it is taken to need the one of reports.
 
+import type { Operation } from '@billfold/server';
 import { capabilitiesOf, ok } from '@billfold/server/connector';
 import type {
   Adapter,
@@ -10,7 +12,7 @@ import type {
   Inspection,
   Result,
 } from '@billfold/server/connector';
-import { canRead } from '../scopes';
+import { canRead, canWrite } from '../scopes';
 
 // The page of credits names the scope of clients, and the list of scopes has one of credit notes, so both
 // are taken to be needed. What a credit was used for is in the payments.
@@ -41,6 +43,20 @@ const readable = (scopes: readonly string[] | undefined): readonly string[] =>
     ([type]) => type,
   );
 
+// The areas that the writes of a type need. The other types are not written.
+const WRITTEN: Readonly<Record<string, readonly string[]>> = {
+  contact: ['clients', 'bill_vendors'],
+  item: ['billable_items'],
+};
+
+const isWritable = (
+  scopes: readonly string[] | undefined,
+  type: string,
+): boolean => (WRITTEN[type] ?? []).every(area => canWrite(scopes, area));
+
+const READS: readonly Operation[] = ['list', 'get', 'list_deleted'];
+const isRead = (operation: Operation): boolean => READS.includes(operation);
+
 type Reports = Inspection['capabilities']['reports'];
 
 /** The reports whose every record can be read. */
@@ -60,9 +76,14 @@ export async function inspect(
   const capabilities = capabilitiesOf(adapter);
   const types = readable(credentials.scopes);
   const objects = Object.fromEntries(
-    Object.entries(capabilities.objects).filter(([type]) =>
-      types.includes(type),
-    ),
+    Object.entries(capabilities.objects)
+      .filter(([type]) => types.includes(type))
+      .map(([type, can]) => [
+        type,
+        isWritable(credentials.scopes, type)
+          ? can
+          : { ...can, operations: can.operations.filter(isRead) },
+      ]),
   );
   return await Promise.resolve(
     ok({

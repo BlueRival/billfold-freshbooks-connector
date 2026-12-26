@@ -86,8 +86,12 @@ export function kept<R extends Kept>(
     : all;
 }
 
-/** The one record that was read. */
-export function recordOf<R>(record: Mapped<R>): Result<R> {
+/** The one record that was read or written. */
+export function recordOf<R>(found: Result<Mapped<R>>): Result<R> {
+  if (!found.ok) {
+    return found;
+  }
+  const record = found.value;
   if (record === LEFT_OUT) {
     return err(createError('not_found'));
   }
@@ -116,7 +120,8 @@ const listed = <V, R>({ names: [list], schema, map }: Endpoint<V, R>) =>
       records: records.map(map),
     }));
 
-const one = <V, R>({ names: [, name], schema, map }: Endpoint<V, R>) =>
+/** The answer that has one record. */
+export const one = <V, R>({ names: [, name], schema, map }: Endpoint<V, R>) =>
   Answer.transform(({ response: { result } }) => ({
     record: result[name],
   }))
@@ -146,7 +151,7 @@ export interface Part<R> {
 }
 
 // The ids of accounting records are whole numbers.
-const ID = /^[1-9][0-9]*$/;
+export const ID = /^[1-9][0-9]*$/;
 
 const searchOf = (
   searches: boolean | undefined,
@@ -286,7 +291,7 @@ export const getOf =
       query: endpoint.query ?? {},
     });
     const found = await ctx.http.json(request, one(endpoint));
-    return found.ok ? recordOf(found.value.value) : found;
+    return recordOf(found.ok ? ok(found.value.value) : found);
   };
 
 /** When a unified record changed. */

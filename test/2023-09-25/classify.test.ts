@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { classify } from '../../src/2023-09-25/classify';
 
-const fault = (errno: number): string =>
-  JSON.stringify({ response: { errors: [{ errno, message: 'Refused.' }] } });
+const fault = (errno: number, field?: string): string =>
+  JSON.stringify({
+    response: { errors: [{ errno, field, message: 'Refused.' }] },
+  });
+
+const rejected = (vendorCode: string, reason = 'other') => ({
+  kind: 'error',
+  code: 'rejected',
+  reason,
+  vendorCode,
+});
 
 describe('what an answer means', () => {
   it.each([
@@ -10,7 +19,10 @@ describe('what an answer means', () => {
     [401, '', { kind: 'error', code: 'auth_required' }],
     [403, fault(1003), { kind: 'error', code: 'permission_denied' }],
     [404, fault(1012), { kind: 'error', code: 'not_found' }],
-    [422, fault(1004), { kind: 'error', code: 'internal', vendorCode: '1004' }],
+    [422, '', rejected('422')],
+    [422, fault(1004), rejected('1004')],
+    [422, fault(1004, 'email'), { ...rejected('1004'), paths: ['email'] }],
+    [422, fault(12002, 'name'), rejected('12002', 'duplicate_name')],
     [405, '', { kind: 'error', code: 'internal', vendorCode: '405' }],
     [501, '', { kind: 'error', code: 'internal', vendorCode: '501' }],
     [503, '', { kind: 'retry', reason: 'unavailable' }],

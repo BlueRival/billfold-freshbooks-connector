@@ -9,6 +9,7 @@ import type {
   HttpRequest,
   Result,
 } from '@billfold/server/connector';
+import type { Body } from './map/body';
 
 const BASE = 'https://api.freshbooks.com/accounting';
 
@@ -38,6 +39,29 @@ export const accountRead = (
   { tenant }: CallContext,
   { path, ...read }: Read,
 ): HttpRequest => get(`${BASE}/account/${tenant.tenantId}/${path}`, read);
+
+/** What one write sends. */
+interface Write {
+  readonly method: 'POST' | 'PUT';
+  readonly path: string;
+  readonly operation: string;
+  readonly query?: Readonly<Record<string, string>> | undefined;
+  readonly body: Body;
+}
+
+/** A write to the account of the company. A change can be sent again, since it sets the same values. */
+export const accountWrite = (
+  { tenant }: CallContext,
+  { method, path, operation, query = {}, body }: Write,
+): HttpRequest => ({
+  method,
+  url: `${BASE}/account/${tenant.tenantId}/${path}`,
+  headers: { accept: 'application/json' },
+  query,
+  body: { kind: 'json', value: body },
+  operation,
+  retrySafe: method === 'PUT',
+});
 
 /** A read of the ledger of the company. */
 function ledgerRead(

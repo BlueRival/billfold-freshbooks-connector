@@ -4,7 +4,7 @@ The FreshBooks connector of [Billfold](https://bluerival.com/oss/billfold), whic
 accounting systems.
 
 **It is in work, and it is not on npm yet.** It signs in, and reads the company, the chart of accounts, the items, the tax
-rates, the invoices and the payments on them. Contacts, bills, journal entries and reports follow. The work is tracked in
+rates, the contacts, the invoices and the payments on them. Bills, journal entries and reports follow. The work is tracked in
 [BlueRival/billfold#23](https://github.com/BlueRival/billfold/issues/23).
 
 ## Register an app at FreshBooks
@@ -12,7 +12,7 @@ rates, the invoices and the payments on them. Contacts, bills, journal entries a
 1. Sign in to FreshBooks, open the developer page of your account and create an app.
 2. Add your host's sign-in callback URL as a redirect URI.
 3. Add the scopes that the connector asks for: `user:profile:read`, `user:reports:read`, and read, or read and write, for
-   `business`, `billable_items`, `invoices`, `payments`, `taxes` and `journal_entries`.
+   `business`, `clients`, `bill_vendors`, `billable_items`, `invoices`, `payments`, `taxes` and `journal_entries`.
 4. Copy the client ID and the client secret.
 
 ## Settings
@@ -29,6 +29,8 @@ rates, the invoices and the payments on them. Contacts, bills, journal entries a
 - An item with two taxes is read without its tax rate.
 - An invoice line is read without its item, its account and its tax rate: FreshBooks gives a tax by name and percent
   only. An invoice with a surcharge is refused, and so is the list that holds it.
+- Contacts are the clients and the vendors, each as a contact of its own. They are offered only when the user granted both
+  `clients` and `bill_vendors`.
 - Payments are those on invoices. Money that went onto a credit of a client, and a payment made from a credit, are not
   listed. A payment does not say which account the money went into.
 - An account whose category the connector does not know gets the general type of its part of the books.

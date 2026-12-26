@@ -33,12 +33,23 @@
 - A discount of an invoice is read as a line with a negative amount, as the QuickBooks connector does.
 - The profit and loss has the ids of its accounts with `group_by_account=true`, on both bases. The balance sheet has none.
 
+## Settled in an empty test company, 2026-12-26
+
+- Contact ids name the role, `customer:<id>` or `vendor:<vendorid>`, since a client and a vendor can have the same
+  number. The contact of an invoice or a payment is always a client.
+- A client needs one of a first name, a last name, an email address or an organization (`errno` 7012). A vendor needs a
+  name, a currency and a language (`errno` 1004).
+- `vis_state` of clients and vendors: 1 is deleted and 2 is archived. A list has the active and the archived records. A
+  deleted one can still be read by its id, with `vis_state` 1.
+- A page after the last one is empty.
+- Times have no zone in them. `updated` of a client is the time in New York (5 hours behind UTC in December, and 4 in
+  the summer example on the page). `signup_date` of a client, and `created_at` and `updated_at` of a vendor, are UTC.
+  No record has times yet (issue 10): the other records are still to be tried.
+
 ## Not settled
 
-- The time zone of `updated` and `created_at`. Until it is known, no record has times and no list asks for changes.
+
 - Which scope the chart of accounts needs, and whether the sign-in address takes `scope`.
-- `vis_state`: a real account shows 0 and 2. That 1 is a deleted record comes from the research notes alone; the page is
-  to be opened again before a write uses it.
 - That a discount comes off before tax is inferred from the example on the page: it does not show the lines.
 - Whether a payment made from a credit names that credit, and how an overpayment is recorded. Both are left out of the
   payments until credit notes are built.

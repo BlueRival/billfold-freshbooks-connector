@@ -1,0 +1,50 @@
+{
+  "source": "https://www.freshbooks.com/api/clients",
+  "operation": "get",
+  "id": "customer:806",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "client": {
+            "id": 806,
+            "userid": 806,
+            "accounting_systemid": "ACCT1",
+            "organization": "Sample Client One",
+            "fname": "Ada",
+            "lname": "Sample",
+            "email": "one@example.com",
+            "bus_phone": "555-0100",
+            "home_phone": null,
+            "mob_phone": "",
+            "fax": "",
+            "currency_code": "USD",
+            "language": "en",
+            "note": "n",
+            "p_street": "1 Main St",
+            "p_street2": "Suite 2",
+            "p_city": "Denver",
+            "p_province": "Colorado",
+            "p_code": "80202",
+            "p_country": "United States",
+            "s_street": "2 Dock Rd",
+            "s_street2": "",
+            "s_city": "Boulder",
+            "s_province": "CO",
+            "s_code": "80301",
+            "s_country": "US",
+            "vat_name": null,
+            "vat_number": "X1",
+            "signup_date": "2026-01-05 14:00:00",
+            "updated": "2026-01-05 09:00:00",
+            "vis_state": 0
+          }
+        }
+      }
+    }
+  }
+}

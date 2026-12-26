@@ -10,7 +10,7 @@
 import { CurrencyCode, Payment } from '@billfold/server';
 import type { HandlerOf } from '@billfold/server/connector';
 import { z } from 'zod';
-import { LEFT_OUT, present, statusOf } from './map/common';
+import { LEFT_OUT, customerId, present, statusOf } from './map/common';
 import type { Mapped } from './map/common';
 import { Money, minorIn } from './map/money';
 import { readsOf } from './reads';
@@ -40,7 +40,7 @@ export function paymentFrom(source: Source): Mapped<Payment> {
     present({
       id: String(source.id),
       status: 'posted',
-      contactId: String(source.clientid),
+      contactId: customerId(source.clientid),
       date: source.date,
       currency: source.amount.code,
       amount,

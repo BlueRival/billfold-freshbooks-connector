@@ -12,25 +12,31 @@ import type {
 } from '@billfold/server/connector';
 import { canRead } from '../scopes';
 
-// The area of the scopes that each type needs. A type that is not here is never offered.
+// The areas of the scopes that each type needs. A type that is not here is never offered.
 const AREAS = [
-  ['account', 'reports'],
-  ['invoice', 'invoices'],
-  ['item', 'billable_items'],
-  ['payment', 'payments'],
-  ['tax_rate', 'taxes'],
+  ['account', ['reports']],
+  ['contact', ['clients', 'bill_vendors']],
+  ['invoice', ['invoices']],
+  ['item', ['billable_items']],
+  ['payment', ['payments']],
+  ['tax_rate', ['taxes']],
 ] as const;
+
+/** The types whose every area can be read with these scopes. */
+const readable = (scopes: readonly string[] | undefined): readonly string[] =>
+  AREAS.filter(([, areas]) => areas.every(area => canRead(scopes, area))).map(
+    ([type]) => type,
+  );
 
 export async function inspect(
   adapter: Adapter,
   { credentials }: CallContext,
 ): Promise<Result<Inspection>> {
   const capabilities = capabilitiesOf(adapter);
+  const types = readable(credentials.scopes);
   const objects = Object.fromEntries(
     Object.entries(capabilities.objects).filter(([type]) =>
-      AREAS.some(
-        ([known, area]) => known === type && canRead(credentials.scopes, area),
-      ),
+      types.includes(type),
     ),
   );
   return await Promise.resolve(

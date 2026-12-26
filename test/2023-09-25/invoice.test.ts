@@ -55,7 +55,7 @@ describe('an invoice', () => {
     expect(await read({})).toEqual({
       id: '31',
       number: '00031',
-      contactId: '806',
+      contactId: 'customer:806',
       status: 'open',
       issueDate: '2026-01-05',
       dueDate: '2026-02-04',

@@ -31,7 +31,7 @@
 - Invoice `status` is a whole number. In 20 real invoices the lines add up to the total, and what is outstanding is the
   total less what is paid (2026-12-26). None had a tax, a discount or a surcharge.
 - A discount of an invoice is read as a line with a negative amount, as the QuickBooks connector does.
-- The profit and loss has the ids of its accounts with `group_by_account=true`, on both bases. The balance sheet has none.
+- The profit and loss has the ids of its accounts with `group_by_account=true`, on the accrual basis. The balance sheet has none.
 
 ## Settled in an empty test company, 2026-12-26
 
@@ -51,7 +51,8 @@
   credit notes have no filter for changes, and a list of changed payments always has every prepayment and overpayment.
 - Lists of credits take `search[clientid]`, `search[updated_min]` and `search[vis_state]`, though the page names none and
   the records have no time. A deleted credit cannot be restored (`errno` 11007).
-- The aged payables are not offered: core needs vendor credits for them, and FreshBooks has none (BlueRival/billfold#310).
+- FreshBooks has no vendor credits (no page names any). The capabilities say so, and core makes the aged payables without
+  them (BlueRival/billfold#310).
 - Invoices with taxes, checked with eight of them: a line has up to two taxes, a compounded one is also on the first, the
   tax is rounded once for each tax of the invoice, and a discount comes off before tax.
 - A surcharge cannot be written by an app (`errno` 1038), so none was seen. An invoice that has one is not refused, since
@@ -60,10 +61,13 @@
   the same as the one of FreshBooks for each account. The balance sheet of FreshBooks has no account ids.
 - A report spans at most ten years, and one of the ledger has no pages. Reports allow 100 calls a minute.
 - The books of each currency are apart, with no exchange rate. A report without `currency_code` is in the home currency and
-  holds no line of another one. How a host can tell is BlueRival/billfold#309.
+  holds no line of another one. `ledgerCurrencies` tells a host so (BlueRival/billfold#309).
 - The taxes of a bill are posted to expense accounts ("Sales Taxes Paid"). The trial balance has them. The profit and
   loss does not, and its net profit differs by them.
-- The profit and loss on the cash basis answered 400 for the test company, so only the accrual basis is given (issue 17).
+- The cash basis is not given by account: the profit and loss answers 400 for `cash_based` with `group_by_account` in two
+  companies, for each period, and without the latter the income is one row with no account. The trial balance and the
+  general ledger take `cash_based` and give accrual amounts. So only the accrual basis is given (issue 17,
+  BlueRival/billfold#274).
 - `journal_entries/journal_entry_details`, the older list, has no bills, no other currency and other account ids, and was
   empty for a real company. It is not used.
 - Journal entries: the pages are `page_number` and `page_size`. One entry is read by its id, which the manual does not say.

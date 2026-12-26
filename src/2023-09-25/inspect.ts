@@ -36,7 +36,10 @@ const AREAS = [
 
 // What core computes a report from.
 const STATEMENT = ['account', 'ledger_line'];
-const AGED = ['contact', 'credit_note', 'invoice', 'payment'];
+const NEEDS: Readonly<Record<string, readonly string[]>> = {
+  aged_receivables: ['contact', 'credit_note', 'invoice', 'payment'],
+  aged_payables: ['contact', 'bill', 'bill_payment'],
+};
 
 /** The types whose every area can be read with these scopes. */
 const readable = (scopes: readonly string[] | undefined): readonly string[] =>
@@ -70,9 +73,7 @@ type Reports = Inspection['capabilities']['reports'];
 const reportsOf = (reports: Reports, types: readonly string[]): Reports =>
   Object.fromEntries(
     Object.entries(reports).filter(([kind]) =>
-      (kind === 'aged_receivables' ? AGED : STATEMENT).every(type =>
-        types.includes(type),
-      ),
+      (NEEDS[kind] ?? STATEMENT).every(type => types.includes(type)),
     ),
   );
 

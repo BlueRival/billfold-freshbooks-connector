@@ -39,6 +39,9 @@ const CAPABILITIES: Adapter['capabilities'] = {
   // A client and a vendor are two records.
   contactRoles: 'separate',
   currencies: 'any',
+  // The books of each currency are apart, with no exchange rate (test company, 2026-12-26).
+  ledgerCurrencies: 'home_only',
+  absent: ['vendor_credit'],
   objects: {
     account: ACCOUNT,
     bill: BILL,
@@ -58,6 +61,7 @@ const CAPABILITIES: Adapter['capabilities'] = {
     balance_sheet: ACCRUAL,
     general_ledger: ACCRUAL,
     aged_receivables: ACCRUAL,
+    aged_payables: ACCRUAL,
   },
 };
 

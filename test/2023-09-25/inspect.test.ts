@@ -9,13 +9,13 @@ describe('what a company lets a connection read', () => {
       undefined,
       [
         'account',
-        'bill',
-        'bill_payment',
         'contact',
         'item',
         'tax_rate',
         'invoice',
         'payment',
+        'bill',
+        'bill_payment',
       ],
     ],
     [

@@ -132,7 +132,13 @@
   that both types changed.
 - An address is registered and confirmed through the API. Billfold has no operation for that yet
   (BlueRival/billfold#320).
-- No webhook that FreshBooks sent was read yet. That needs a public address.
+- Real ones were read on 2026-12-26 in the test company: 14 webhooks, at least one of each of the 8 kinds, within seconds of
+  the change. Each signature was right, and another key was refused. The page does not name `invoice.markAsSent`, which
+  came too, so the connector looks only at the part before the dot.
+- The fields come in another order than on the page, and the signature follows the order they came in.
+- The webhook that confirms an address is `callback.verify`. It holds the `verifier`, and `object_id` is the id of the
+  registration.
+- A prepayment sent `credit_note.create` and `payment.create`.
 
 ## Not settled
 

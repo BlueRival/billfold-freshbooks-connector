@@ -1,0 +1,29 @@
+{
+  "source": "https://www.freshbooks.com/api/credits",
+  "operation": "list_deleted",
+  "input": {
+    "since": "2026-01-15T00:00:00Z"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "credit_notes": [
+            {
+              "id": 99,
+              "vis_state": 1
+            }
+          ],
+          "page": 1,
+          "pages": 1,
+          "per_page": 100,
+          "total": 1
+        }
+      }
+    }
+  }
+}

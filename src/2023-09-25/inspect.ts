@@ -12,6 +12,10 @@ import type {
 } from '@billfold/server/connector';
 import { canRead } from '../scopes';
 
+// The page of credits names the scope of clients, and the list of scopes has one of credit notes, so both
+// are taken to be needed. What a credit was used for is in the payments.
+const CREDITS = ['clients', 'credit_notes', 'payments'] as const;
+
 // The areas of the scopes that each type needs. A type that is not here is never offered.
 const AREAS = [
   ['account', ['reports']],
@@ -22,14 +26,31 @@ const AREAS = [
   ['item', ['billable_items']],
   ['journal_entry', ['journal_entries']],
   ['ledger_line', ['reports']],
-  ['payment', ['payments']],
+  ['credit_note', CREDITS],
+  ['payment', CREDITS],
   ['tax_rate', ['taxes']],
 ] as const;
+
+// What core computes a report from.
+const STATEMENT = ['account', 'ledger_line'];
+const AGED = ['contact', 'credit_note', 'invoice', 'payment'];
 
 /** The types whose every area can be read with these scopes. */
 const readable = (scopes: readonly string[] | undefined): readonly string[] =>
   AREAS.filter(([, areas]) => areas.every(area => canRead(scopes, area))).map(
     ([type]) => type,
+  );
+
+type Reports = Inspection['capabilities']['reports'];
+
+/** The reports whose every record can be read. */
+const reportsOf = (reports: Reports, types: readonly string[]): Reports =>
+  Object.fromEntries(
+    Object.entries(reports).filter(([kind]) =>
+      (kind === 'aged_receivables' ? AGED : STATEMENT).every(type =>
+        types.includes(type),
+      ),
+    ),
   );
 
 export async function inspect(
@@ -49,8 +70,7 @@ export async function inspect(
       capabilities: {
         ...capabilities,
         objects,
-        // Every report is computed from the accounts and the ledger lines.
-        reports: types.includes('ledger_line') ? capabilities.reports : {},
+        reports: reportsOf(capabilities.reports, types),
       },
     }),
   );

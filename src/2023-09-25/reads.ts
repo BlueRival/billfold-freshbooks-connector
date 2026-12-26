@@ -12,7 +12,6 @@ import {
 } from '@billfold/server/connector';
 import type {
   CallContext,
-  HttpRequest,
   ObjectHandler,
   Result,
 } from '@billfold/server/connector';
@@ -103,19 +102,17 @@ const Answer = z.object({
 
 const listed = <V, R>({ names: [list], schema, map }: Endpoint<V, R>) =>
   Answer.transform(({ response: { result } }) => ({
-    page: result['page'],
     pages: result['pages'],
     records: result[list],
   }))
     .pipe(
       z.object({
-        page: z.int(),
         pages: z.int(),
         records: z.array(schema).readonly(),
       }),
     )
-    .transform(({ page, pages, records }) => ({
-      more: page < pages,
+    .transform(({ pages, records }) => ({
+      pages,
       records: records.map(map),
     }));
 
@@ -135,15 +132,17 @@ interface Asked {
   readonly since?: Instant | undefined;
 }
 
-/** One address of a list: how to ask for a page of it, and how to read the answer. */
-interface Part<R> {
-  readonly request: (ctx: CallContext, asked: Asked) => HttpRequest;
-  readonly schema: z.ZodType<{
-    readonly more: boolean;
-    readonly records: readonly Mapped<R>[];
-  }>;
-  /** When a record changed, for an address that cannot be asked for it. */
-  readonly changedAt?: (record: R) => string | undefined;
+/** The records of one page, and whether there is a page after it. */
+interface Found<R> {
+  readonly more: boolean;
+  readonly records: readonly Mapped<R>[];
+}
+
+/** One part of a list, which is read a page at a time. */
+export interface Part<R> {
+  readonly read: (ctx: CallContext, asked: Asked) => Promise<Result<Found<R>>>;
+  /** When a record changed, for a part that cannot be asked for it. */
+  readonly changedAt?: ((record: R) => string | undefined) | undefined;
 }
 
 // The ids of accounting records are whole numbers.
@@ -160,10 +159,10 @@ const searchOf = (
 /** An address as a part of a list. */
 export const partOf = <V, R>(
   endpoint: Endpoint<V, R>,
-  changedAt: (record: R) => string | undefined,
+  changedAt?: (record: R) => string | undefined,
 ): Part<R> => ({
-  request: (ctx, { page, pageSize = MOST, since }) =>
-    accountRead(ctx, {
+  read: async (ctx, { page, pageSize = MOST, since }) => {
+    const request = accountRead(ctx, {
       path: endpoint.path,
       operation: `${endpoint.type}.list`,
       query: {
@@ -173,10 +172,39 @@ export const partOf = <V, R>(
         page: String(page),
         per_page: String(Math.min(pageSize, MOST)),
       },
-    }),
-  schema: listed(endpoint),
-  ...(endpoint.searches === true ? {} : { changedAt }),
+    });
+    const found = await ctx.http.json(request, listed(endpoint));
+    if (!found.ok) {
+      return found;
+    }
+    const { pages, records } = found.value.value;
+    return ok({ more: page < pages, records });
+  },
+  changedAt: endpoint.searches === true ? undefined : changedAt,
 });
+
+/** Every record of an address, for a record that cannot be read without the others. */
+export async function allOf<V, R>(
+  ctx: CallContext,
+  endpoint: Endpoint<V, R>,
+  search: Readonly<Record<string, string>>,
+): Promise<Result<readonly R[]>> {
+  const part = partOf({
+    ...endpoint,
+    listQuery: { ...endpoint.listQuery, ...search },
+  });
+  const records: Mapped<R>[] = [];
+  let more = true;
+  for (let page = 1; more; page += 1) {
+    const found = await part.read(ctx, { page });
+    if (!found.ok) {
+      return found;
+    }
+    records.push(...found.value.records);
+    ({ more } = found.value);
+  }
+  return mapped(records);
+}
 
 /** The next page of this address, else the start of the next address, else none. */
 function nextOf(at: Cursor, more: boolean, parts: number): object {
@@ -219,12 +247,11 @@ export async function walk<R>(
   if (!at.ok || part === undefined) {
     return at.ok ? err(createError('cursor_expired')) : at;
   }
-  const request = part.request(ctx, { ...asked, page: at.value.page });
-  const found = await ctx.http.json(request, part.schema);
+  const found = await part.read(ctx, { ...asked, page: at.value.page });
   if (!found.ok) {
     return found;
   }
-  const { more, records } = found.value.value;
+  const { more, records } = found.value;
   return ok({
     records: records.filter(isSince(part, asked.since)),
     next: nextOf(at.value, more, parts.length),

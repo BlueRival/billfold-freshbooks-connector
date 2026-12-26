@@ -1,7 +1,6 @@
 {
   "source": "https://www.freshbooks.com/api/payments",
   "operation": "list",
-  "complete": true,
   "response": {
     "status": 200,
     "headers": {
@@ -63,5 +62,6 @@
         }
       }
     }
-  }
+  },
+  "cursorFromRequest": true
 }

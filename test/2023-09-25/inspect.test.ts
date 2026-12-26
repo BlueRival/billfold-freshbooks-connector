@@ -13,6 +13,7 @@ describe('what a company lets a connection read', () => {
         'item',
         'tax_rate',
         'invoice',
+        'credit_note',
         'payment',
         'bill',
         'bill_payment',
@@ -42,5 +43,6 @@ describe('what a company lets a connection read', () => {
     );
     const reports = found.ok ? found.value.capabilities.reports : {};
     expect('trial_balance' in reports).toBe(types.includes('ledger_line'));
+    expect('aged_receivables' in reports).toBe(types.includes('invoice'));
   });
 });

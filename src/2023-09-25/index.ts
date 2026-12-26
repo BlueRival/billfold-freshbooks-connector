@@ -11,6 +11,7 @@ import {
   BILL,
   BILL_PAYMENT,
   CONTACT,
+  CREDIT_NOTE,
   INVOICE,
   ITEM,
   JOURNAL_ENTRY,
@@ -23,6 +24,7 @@ import { billPayments } from './bill-payment';
 import { classify } from './classify';
 import { company } from './company';
 import { contacts } from './contact';
+import { creditNotes } from './credit-note';
 import { invoices } from './invoice';
 import { items } from './item';
 import { journalEntries } from './journal';
@@ -42,6 +44,7 @@ const CAPABILITIES: Adapter['capabilities'] = {
     bill: BILL,
     bill_payment: BILL_PAYMENT,
     contact: CONTACT,
+    credit_note: CREDIT_NOTE,
     invoice: INVOICE,
     item: ITEM,
     journal_entry: JOURNAL_ENTRY,
@@ -54,6 +57,7 @@ const CAPABILITIES: Adapter['capabilities'] = {
     profit_and_loss: ACCRUAL,
     balance_sheet: ACCRUAL,
     general_ledger: ACCRUAL,
+    aged_receivables: ACCRUAL,
   },
 };
 
@@ -72,6 +76,7 @@ export const adapterOf = (): Adapter => ({
     bill: bills,
     bill_payment: billPayments,
     contact: contacts,
+    credit_note: creditNotes,
     invoice: invoices,
     item: items,
     journal_entry: journalEntries,

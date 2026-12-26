@@ -175,17 +175,23 @@ const NOT_IN_PAYMENTS = [
   'createdAt',
   'exchangeRate',
   'accountId',
-  'reference',
 ] as const;
 
 export const PAYMENT = {
   ...CHANGES,
-  fields: readOnly([...PAYMENT_FIELDS, 'updatedAt'], NOT_IN_PAYMENTS),
+  fields: readOnly(
+    [...PAYMENT_FIELDS, 'updatedAt', 'reference'],
+    NOT_IN_PAYMENTS,
+  ),
 } as const;
 
 export const BILL_PAYMENT = {
   ...READS,
-  fields: readOnly(PAYMENT_FIELDS, [...NOT_IN_PAYMENTS, 'updatedAt']),
+  fields: readOnly(PAYMENT_FIELDS, [
+    ...NOT_IN_PAYMENTS,
+    'updatedAt',
+    'reference',
+  ]),
 } as const;
 
 export const BILL = {
@@ -276,5 +282,48 @@ export const LEDGER_LINE = {
       'description',
     ],
     ['contactId', 'tracking', 'tracking.categoryId', 'tracking.optionId'],
+  ),
+} as const;
+
+export const CREDIT_NOTE = {
+  ...READS,
+  fields: readOnly(
+    [
+      'id',
+      'number',
+      'contactId',
+      'status',
+      'issueDate',
+      'currency',
+      'taxMode',
+      'memo',
+      'lines',
+      'lines.id',
+      'lines.description',
+      'lines.quantity',
+      'lines.unitPrice',
+      'lines.amount',
+      'subtotal',
+      'taxTotal',
+      'total',
+      'balance',
+      'allocations',
+      'allocations.documentId',
+      'allocations.amount',
+      'allocations.date',
+    ],
+    [
+      ...TIMES,
+      'exchangeRate',
+      'reference',
+      'lines.itemId',
+      'lines.accountId',
+      'lines.discountPercent',
+      'lines.taxRateId',
+      'lines.taxAmount',
+      'lines.tracking',
+      'lines.tracking.categoryId',
+      'lines.tracking.optionId',
+    ],
   ),
 } as const;

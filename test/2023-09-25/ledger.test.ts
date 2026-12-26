@@ -67,7 +67,22 @@ describe('a ledger line', () => {
     [{ entity_type: 'payment', invoiceid: 1, paymentid: 2 }, 'payment', '2'],
     [{ entity_type: 'bill_payment', bill_paymentid: 3 }, 'bill_payment', '3'],
     [{ entity_type: 'adjustment' }, 'journal_entry', undefined],
-    [{ entity_type: 'credit', creditid: 4 }, 'other', undefined],
+    [
+      { entity_type: 'credit', creditid: 4, reference: 'Credit Note C-1' },
+      'credit_note',
+      '4',
+    ],
+    [
+      {
+        entity_type: 'credit',
+        creditid: 4,
+        reference: 'Prepayment Credit C-2',
+      },
+      'payment',
+      'credit:4',
+    ],
+    [{ entity_type: 'credit' }, 'payment', undefined],
+    [{ entity_type: 'other_income' }, 'other', undefined],
     [{ entity_type: 'expense', expenseid: 5 }, 'other', undefined],
     [{ entity_type: 'income', incomeid: 6 }, 'other', undefined],
   ])('names the record of %j', async (changes, sourceType, sourceId) => {
@@ -119,12 +134,14 @@ describe('the list of ledger lines', () => {
     const query = { from: '1995-03-01', to: '2006-02-10' };
     const first = await list([answer()], query);
     expect(first.sent[0]?.query).toEqual({
+      locale: 'en',
       start_date: '1995-03-01',
       end_date: '2005-02-28',
     });
     const cursor = first.found.ok ? first.found.value.nextCursor : undefined;
     const last = await list([answer()], { ...query, cursor });
     expect(last.sent[0]?.query).toEqual({
+      locale: 'en',
       start_date: '2005-03-01',
       end_date: '2006-02-10',
     });

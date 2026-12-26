@@ -1,0 +1,39 @@
+{
+  "source": "https://www.freshbooks.com/api/payments",
+  "operation": "get",
+  "id": "41",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "payment": {
+            "id": 41,
+            "logid": 41,
+            "accounting_systemid": "ACCT1",
+            "invoiceid": 32,
+            "clientid": 806,
+            "creditid": null,
+            "orderid": null,
+            "overpaymentid": null,
+            "bulk_paymentid": null,
+            "amount": {
+              "amount": "60.00",
+              "code": "USD"
+            },
+            "date": "2026-01-20",
+            "type": "Check",
+            "gateway": null,
+            "note": "Check 1042",
+            "from_credit": false,
+            "updated": "2026-01-20 09:30:00",
+            "vis_state": 0
+          }
+        }
+      }
+    }
+  }
+}

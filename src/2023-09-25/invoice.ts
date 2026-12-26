@@ -12,15 +12,16 @@
 // - A surcharge is in the answers and not on the page, so an invoice that has one is refused.
 // The time zone of `updated` and `created_at` is not known, so both are left out.
 
-import { CurrencyCode, Invoice, toMinorUnits } from '@billfold/server';
+import { CurrencyCode, Invoice } from '@billfold/server';
 import type { DocumentStatus } from '@billfold/server';
 import type { HandlerOf } from '@billfold/server/connector';
 import { z } from 'zod';
 import { LEFT_OUT, present, statusOf } from './map/common';
 import type { Mapped } from './map/common';
+import { Money, minorIn } from './map/money';
+import type { Minor } from './map/money';
 import { readsOf } from './reads';
 
-const Money = z.object({ amount: z.string() });
 const Text = z.string().nullish();
 
 const Line = z.object({
@@ -56,16 +57,6 @@ const Source = z.object({
 type Source = z.infer<typeof Source>;
 
 const DRAFT = 1;
-
-/** The amount in minor units, or nothing when the currency does not allow it. */
-type Minor = (money: z.infer<typeof Money>) => number | undefined;
-
-const minorIn =
-  (currency: CurrencyCode): Minor =>
-  ({ amount }) => {
-    const minor = toMinorUnits(amount, currency);
-    return minor.ok ? minor.value : undefined;
-  };
 
 const lineFrom = (line: Line, minor: Minor) => ({
   id: String(line.lineid),

@@ -37,6 +37,8 @@ export interface Endpoint<V, R> {
   readonly type: string;
   /** What every read of the address asks for, for example that the lines are in the answer. */
   readonly query?: Readonly<Record<string, string>>;
+  /** What only the list asks for, for example a filter. */
+  readonly listQuery?: Readonly<Record<string, string>>;
   readonly schema: z.ZodType<V>;
   readonly map: (record: V) => Mapped<R>;
 }
@@ -116,7 +118,7 @@ const ID = /^[1-9][0-9]*$/;
 
 const pageRequest = <V, R>(
   ctx: CallContext,
-  { path, type, query }: Endpoint<V, R>,
+  { path, type, query, listQuery }: Endpoint<V, R>,
   [page, size = MOST]: readonly [number, number | undefined],
 ): HttpRequest =>
   accountRead(ctx, {
@@ -124,6 +126,7 @@ const pageRequest = <V, R>(
     operation: `${type}.list`,
     query: {
       ...query,
+      ...listQuery,
       page: String(page),
       per_page: String(Math.min(size, MOST)),
     },

@@ -11,6 +11,7 @@ const AREAS = [
   'business',
   'billable_items',
   'invoices',
+  'payments',
   'taxes',
   'journal_entries',
 ] as const;

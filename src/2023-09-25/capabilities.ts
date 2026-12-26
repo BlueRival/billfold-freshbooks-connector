@@ -114,3 +114,24 @@ export const INVOICE = {
     ],
   ),
 } as const;
+
+export const PAYMENT = {
+  ...READS,
+  fields: readOnly(
+    [
+      'id',
+      'status',
+      'contactId',
+      'date',
+      'currency',
+      'amount',
+      'memo',
+      'allocations',
+      'allocations.documentType',
+      'allocations.documentId',
+      'allocations.amount',
+      'unallocated',
+    ],
+    [...TIMES, 'exchangeRate', 'accountId', 'reference'],
+  ),
+} as const;

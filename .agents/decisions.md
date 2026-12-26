@@ -40,5 +40,7 @@
 - `vis_state`: a real account shows 0 and 2. That 1 is a deleted record comes from the research notes alone; the page is
   to be opened again before a write uses it.
 - That a discount comes off before tax is inferred from the example on the page: it does not show the lines.
+- Whether a payment made from a credit names that credit, and how an overpayment is recorded. Both are left out of the
+  payments until credit notes are built.
 - What a surcharge does to the total. An invoice that has one is refused until then.
 - The full list of account sub types, and the values of the status of an expense.

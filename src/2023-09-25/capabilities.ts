@@ -74,3 +74,43 @@ export const TAX_RATE = {
     [...TIMES, 'code', 'appliesTo'],
   ),
 } as const;
+
+export const INVOICE = {
+  ...READS,
+  fields: readOnly(
+    [
+      'id',
+      'number',
+      'contactId',
+      'status',
+      'issueDate',
+      'dueDate',
+      'currency',
+      'taxMode',
+      'reference',
+      'memo',
+      'lines',
+      'lines.id',
+      'lines.description',
+      'lines.quantity',
+      'lines.unitPrice',
+      'lines.amount',
+      'subtotal',
+      'taxTotal',
+      'total',
+      'balance',
+    ],
+    [
+      ...TIMES,
+      'exchangeRate',
+      'lines.itemId',
+      'lines.accountId',
+      'lines.discountPercent',
+      'lines.taxRateId',
+      'lines.taxAmount',
+      'lines.tracking',
+      'lines.tracking.categoryId',
+      'lines.tracking.optionId',
+    ],
+  ),
+} as const;

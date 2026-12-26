@@ -35,6 +35,8 @@ export interface Endpoint<V, R> {
   readonly names: readonly [string, string];
   /** What the operations of the log start with, for example `item`. */
   readonly type: string;
+  /** What every read of the address asks for, for example that the lines are in the answer. */
+  readonly query?: Readonly<Record<string, string>>;
   readonly schema: z.ZodType<V>;
   readonly map: (record: V) => Mapped<R>;
 }
@@ -114,13 +116,17 @@ const ID = /^[1-9][0-9]*$/;
 
 const pageRequest = <V, R>(
   ctx: CallContext,
-  { path, type }: Endpoint<V, R>,
+  { path, type, query }: Endpoint<V, R>,
   [page, size = MOST]: readonly [number, number | undefined],
 ): HttpRequest =>
   accountRead(ctx, {
     path,
     operation: `${type}.list`,
-    query: { page: String(page), per_page: String(Math.min(size, MOST)) },
+    query: {
+      ...query,
+      page: String(page),
+      per_page: String(Math.min(size, MOST)),
+    },
   });
 
 async function listPage<V, R extends Kept>(
@@ -156,6 +162,7 @@ export function readsOf<V, R extends Kept>(endpoint: Endpoint<V, R>): Reads<R> {
       const request = accountRead(ctx, {
         path: `${endpoint.path}/${id}`,
         operation: `${endpoint.type}.get`,
+        query: endpoint.query ?? {},
       });
       const found = await ctx.http.json(request, one(endpoint));
       return found.ok ? recordOf(found.value.value) : found;

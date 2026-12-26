@@ -10,6 +10,7 @@ const READ_ONLY = ['user:profile:read', 'user:reports:read'] as const;
 const AREAS = [
   'business',
   'billable_items',
+  'invoices',
   'taxes',
   'journal_entries',
 ] as const;

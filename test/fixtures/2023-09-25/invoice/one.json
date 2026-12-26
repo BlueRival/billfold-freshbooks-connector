@@ -1,0 +1,80 @@
+{
+  "source": "https://www.freshbooks.com/api/invoices",
+  "operation": "get",
+  "id": "31",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "invoice": {
+            "id": 31,
+            "invoiceid": 31,
+            "accounting_systemid": "ACCT1",
+            "invoice_number": "000031",
+            "customerid": 806,
+            "create_date": "2026-01-05",
+            "due_date": "2026-02-04",
+            "due_offset_days": 30,
+            "currency_code": "USD",
+            "status": 2,
+            "v3_status": "sent",
+            "payment_status": "unpaid",
+            "vis_state": 0,
+            "po_number": "PO-7",
+            "notes": "Thank you.",
+            "amount": {
+              "amount": "104.50",
+              "code": "USD"
+            },
+            "paid": {
+              "amount": "0.00",
+              "code": "USD"
+            },
+            "outstanding": {
+              "amount": "104.50",
+              "code": "USD"
+            },
+            "discount_value": "5",
+            "discount_total": {
+              "amount": "-5.00",
+              "code": "USD"
+            },
+            "discount_description": null,
+            "surcharge_total": {
+              "amount": "0.00",
+              "code": "USD"
+            },
+            "updated": "2026-01-05 09:30:00",
+            "created_at": "2026-01-05 09:30:00",
+            "lines": [
+              {
+                "lineid": 1,
+                "type": 0,
+                "name": "Oak shelf",
+                "description": "A shelf of solid oak.",
+                "qty": "2",
+                "unit_cost": {
+                  "amount": "50.00",
+                  "code": "USD"
+                },
+                "amount": {
+                  "amount": "100.00",
+                  "code": "USD"
+                },
+                "taxName1": "State tax",
+                "taxAmount1": "10",
+                "taxName2": "",
+                "taxAmount2": "0",
+                "compounded_tax": false
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

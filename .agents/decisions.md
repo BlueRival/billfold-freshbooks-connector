@@ -28,7 +28,9 @@
 - The list of accounts has 5 types. The sub types seen: Cash & Bank, Current Asset, Property, Plant, and Equipment,
   Current Liability, Equity, Income, Cost of Goods Sold, Operating Expense.
 - An unknown id answers 404. The errors are in `response.errors[]`, with `errno`, `field` and `message`.
-- Invoice `status` is a whole number.
+- Invoice `status` is a whole number. In 20 real invoices the lines add up to the total, and what is outstanding is the
+  total less what is paid (2026-12-26). None had a tax, a discount or a surcharge.
+- A discount of an invoice is read as a line with a negative amount, as the QuickBooks connector does.
 - The profit and loss has the ids of its accounts with `group_by_account=true`, on both bases. The balance sheet has none.
 
 ## Not settled
@@ -37,4 +39,6 @@
 - Which scope the chart of accounts needs, and whether the sign-in address takes `scope`.
 - `vis_state`: a real account shows 0 and 2. That 1 is a deleted record comes from the research notes alone; the page is
   to be opened again before a write uses it.
+- That a discount comes off before tax is inferred from the example on the page: it does not show the lines.
+- What a surcharge does to the total. An invoice that has one is refused until then.
 - The full list of account sub types, and the values of the status of an expense.

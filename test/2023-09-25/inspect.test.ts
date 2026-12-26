@@ -5,7 +5,7 @@ import { callContext, mockHttp } from '../mock';
 
 describe('what a company lets a connection read', () => {
   it.each([
-    [undefined, ['account', 'item', 'tax_rate']],
+    [undefined, ['account', 'item', 'tax_rate', 'invoice']],
     [
       ['user:taxes:read', 'user:reports:read'],
       ['account', 'tax_rate'],

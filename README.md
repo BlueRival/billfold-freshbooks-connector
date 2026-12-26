@@ -4,7 +4,7 @@ The FreshBooks connector of [Billfold](https://bluerival.com/oss/billfold), whic
 accounting systems.
 
 **It is in work, and it is not on npm yet.** It signs in, and reads the company, the chart of accounts, the items, the tax
-rates, the contacts, and the invoices and bills with the payments on them. Credit notes, journal entries and reports follow. The work is tracked in
+rates, the contacts, the invoices and bills with the payments on them, the journal entries, the ledger lines and the reports made from them. Credit notes and the aged reports follow. The work is tracked in
 [BlueRival/billfold#23](https://github.com/BlueRival/billfold/issues/23).
 
 ## Register an app at FreshBooks
@@ -33,6 +33,11 @@ rates, the contacts, and the invoices and bills with the payments on them. Credi
   `clients` and `bill_vendors`.
 - A bill line is read without its account and its tax rate: FreshBooks gives a category of expenses, and no ledger
   account for it.
+- The ledger lines and the reports are in the home currency and hold no document in another currency. FreshBooks keeps the
+  books of each currency apart, gives no exchange rate, and leaves them out of its own reports in the same way.
+- The trial balance, the balance sheet, the profit and loss and the general ledger are on the accrual basis. The profit
+  and loss counts the taxes of bills as an expense, as the trial balance of FreshBooks does; the profit and loss of
+  FreshBooks leaves them out.
 - Payments are those on invoices. Money that went onto a credit of a client, and a payment made from a credit, are not
   listed. A payment does not say which account the money went into.
 - An account whose category the connector does not know gets the general type of its part of the books.

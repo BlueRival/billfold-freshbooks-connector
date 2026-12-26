@@ -19,7 +19,7 @@ import { z } from 'zod';
 import { LEFT_OUT, present } from './map/common';
 import type { Mapped } from './map/common';
 import { kept, recordOf } from './reads';
-import { ledgerRead } from './request';
+import { ledgerJson } from './request';
 
 const Fields = {
   account_uuid: z.string(),
@@ -108,16 +108,11 @@ async function chart(
   ctx: CallContext,
   operation: string,
 ): Promise<Result<readonly SubAccount[]>> {
-  const request = ledgerRead(ctx, {
+  return await ledgerJson(ctx, Chart, {
     path: 'reports/chart_of_accounts',
     operation,
     query: { use_ledger_entries: 'true' },
   });
-  if (!request.ok) {
-    return request;
-  }
-  const found = await ctx.http.json(request.value, Chart);
-  return found.ok ? ok(found.value.value) : found;
 }
 
 async function list(ctx: CallContext, query: ListQuery) {

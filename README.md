@@ -28,7 +28,8 @@ rates, the contacts, the invoices and bills with the payments on them, the journ
 - A list cannot ask for what changed since a time, and records carry no times.
 - An item with two taxes is read without its tax rate.
 - An invoice line is read without its item, its account and its tax rate: FreshBooks gives a tax by name and percent
-  only. An invoice with a surcharge is refused, and so is the list that holds it.
+  only. FreshBooks does not say
+  whether the total of an invoice holds its surcharge, so the taxes of its lines decide it.
 - Contacts are the clients and the vendors, each as a contact of its own. They are offered only when the user granted both
   `clients` and `bill_vendors`.
 - A bill line is read without its account and its tax rate: FreshBooks gives a category of expenses, and no ledger

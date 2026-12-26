@@ -42,6 +42,10 @@
 - `vis_state` of clients and vendors: 1 is deleted and 2 is archived. A list has the active and the archived records. A
   deleted one can still be read by its id, with `vis_state` 1.
 - A page after the last one is empty.
+- Invoices with taxes, checked with eight of them: a line has up to two taxes, a compounded one is also on the first, the
+  tax is rounded once for each tax of the invoice, and a discount comes off before tax.
+- A surcharge cannot be written by an app (`errno` 1038), so none was seen. An invoice that has one is not refused, since
+  that would fail the whole list: the percents of the taxes tell whether its total holds the surcharge.
 - Ledger lines come from the general ledger, and core computes the reports from them. The trial balance it computes was
   the same as the one of FreshBooks for each account. The balance sheet of FreshBooks has no account ids.
 - A report spans at most ten years, and one of the ledger has no pages. Reports allow 100 calls a minute.
@@ -80,7 +84,5 @@
 
 
 - Which scope the chart of accounts needs, and whether the sign-in address takes `scope`.
-- That a discount comes off before tax is inferred from the example on the page: it does not show the lines.
 - How to give credit notes a balance and allocations (issue 16): FreshBooks does not say which credit paid an invoice.
-- What a surcharge does to the total. An invoice that has one is refused until then.
 - The full list of account sub types, and the values of the status of an expense.

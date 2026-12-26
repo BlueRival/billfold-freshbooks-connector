@@ -1,5 +1,5 @@
 // Opens a FreshBooks test account for the live tests. The variables it needs are listed in
-// README.md.
+// CONTRIBUTING.md.
 
 import { connect } from '@billfold/server';
 import type { Connection, Logger, UpdateCredentials } from '@billfold/server';

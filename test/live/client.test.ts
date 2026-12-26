@@ -1,5 +1,5 @@
 // Runs the client suite against a FreshBooks test account. The variables it needs are listed in
-// README.md.
+// CONTRIBUTING.md.
 
 import { expect, test } from 'vitest';
 import { runClientSuite } from '@billfold/server/testkit';

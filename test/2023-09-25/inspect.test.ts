@@ -7,7 +7,16 @@ describe('what a company lets a connection read', () => {
   it.each([
     [
       undefined,
-      ['account', 'contact', 'item', 'tax_rate', 'invoice', 'payment'],
+      [
+        'account',
+        'bill',
+        'bill_payment',
+        'contact',
+        'item',
+        'tax_rate',
+        'invoice',
+        'payment',
+      ],
     ],
     [
       ['user:taxes:read', 'user:reports:read'],
@@ -15,6 +24,7 @@ describe('what a company lets a connection read', () => {
     ],
     [['user:clients:read'], []],
     [['user:clients:read', 'user:bill_vendors:read'], ['contact']],
+    [['user:bill_payments:read'], []],
     [['user:profile:read'], []],
   ])('with the scopes %j: %j', async (scopes, types) => {
     const ctx = callContext(mockHttp([]).http);

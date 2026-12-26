@@ -167,3 +167,46 @@ export const PAYMENT = {
     [...TIMES, 'exchangeRate', 'accountId', 'reference'],
   ),
 } as const;
+
+export const BILL = {
+  ...READS,
+  fields: readOnly(
+    [
+      'id',
+      'number',
+      'contactId',
+      'status',
+      'issueDate',
+      'dueDate',
+      'currency',
+      'taxMode',
+      'lines',
+      'lines.id',
+      'lines.description',
+      'lines.quantity',
+      'lines.unitPrice',
+      'lines.amount',
+      'lines.taxAmount',
+      'subtotal',
+      'taxTotal',
+      'total',
+      'balance',
+    ],
+    [
+      ...TIMES,
+      'exchangeRate',
+      'reference',
+      'memo',
+      'lines.itemId',
+      'lines.accountId',
+      'lines.discountPercent',
+      'lines.taxRateId',
+      'lines.tracking',
+      'lines.tracking.categoryId',
+      'lines.tracking.optionId',
+    ],
+  ),
+} as const;
+
+// The fields of a payment are the same whichever way the money goes.
+export const BILL_PAYMENT = PAYMENT;

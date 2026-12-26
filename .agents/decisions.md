@@ -124,6 +124,16 @@
   has no filter for days. The connector reads all entries when such a line is there, and only when the connection may
   read them.
 
+## Webhooks, from the page of FreshBooks, 2026-12-26
+
+- The signature covers the form fields as JSON the way Python writes it, not the body. The connector makes that text, and
+  core compares (`isTextSigned`, BlueRival/billfold#319).
+- A `credit_note` can be a prepayment, which is a payment here, and a `payment` can be the use of a credit. So each says
+  that both types changed.
+- An address is registered and confirmed through the API. Billfold has no operation for that yet
+  (BlueRival/billfold#320).
+- No webhook that FreshBooks sent was read yet. That needs a public address.
+
 ## Not settled
 
 

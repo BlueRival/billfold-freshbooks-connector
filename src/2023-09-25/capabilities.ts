@@ -31,6 +31,9 @@ const READS = {
 // FreshBooks does not say that every change of a record moves its time.
 const CHANGES = { ...READS, modifiedSince: 'best_effort' } as const;
 
+// FreshBooks sends webhooks for these (https://www.freshbooks.com/api/webhooks, read 2026-12-26).
+const WEBHOOKS = { webhooks: true } as const;
+
 const WRITE = { read: true, create: 'optional', update: 'optional' } as const;
 const NEW = { read: true, create: 'required', update: 'unsupported' } as const;
 const STATUS = {
@@ -62,6 +65,7 @@ const kindsOf = (...values: readonly string[]) => ({
 
 export const CONTACT = {
   ...CHANGES,
+  ...WEBHOOKS,
   fields: {
     ...readOnly(
       ['id', 'createdAt', 'updatedAt', 'companyName', 'addresses.countryCode'],
@@ -110,6 +114,7 @@ export const CONTACT = {
 // An item with an inventory count is not made here: the unified item has no count to write.
 export const ITEM = {
   ...CHANGES,
+  ...WEBHOOKS,
   fields: {
     ...readOnly(
       ['id', 'updatedAt', 'quantityOnHand'],
@@ -138,6 +143,7 @@ export const ITEM = {
 
 export const TAX_RATE = {
   ...CHANGES,
+  ...WEBHOOKS,
   fields: readOnly(
     ['id', 'updatedAt', 'status', 'name', 'ratePercent'],
     ['version', 'createdAt', 'code', 'appliesTo'],
@@ -176,6 +182,7 @@ const TOTALS = ['id', 'status', 'lines.id', 'subtotal', 'taxTotal', 'total'];
 
 export const INVOICE = {
   ...CHANGES,
+  ...WEBHOOKS,
   createModes: ['draft', 'posted'] as const,
   fields: {
     ...readOnly(
@@ -198,6 +205,7 @@ export const INVOICE = {
 
 export const CREDIT_NOTE = {
   ...READS,
+  ...WEBHOOKS,
   createModes: ['posted'] as const,
   fields: {
     ...readOnly(
@@ -228,6 +236,7 @@ export const CREDIT_NOTE = {
 
 export const BILL = {
   ...CHANGES,
+  ...WEBHOOKS,
   createModes: ['posted'] as const,
   fields: {
     ...readOnly(
@@ -264,6 +273,7 @@ const paymentFields = (document: 'invoice' | 'bill') => ({
 
 export const PAYMENT = {
   ...CHANGES,
+  ...WEBHOOKS,
   fields: {
     ...paymentFields('invoice'),
     ...readOnly(['updatedAt', 'reference'], []),

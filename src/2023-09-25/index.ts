@@ -41,7 +41,8 @@ const CAPABILITIES: Adapter['capabilities'] = {
   currencies: 'any',
   // The books of each currency are apart, with no exchange rate (test company, 2026-12-26).
   ledgerCurrencies: 'home_only',
-  absent: ['vendor_credit'],
+  // Money that is paid back lowers the credit or the payment it came from. No record is made of it.
+  absent: ['vendor_credit', 'refund', 'vendor_refund'],
   objects: {
     account: ACCOUNT,
     bill: BILL,

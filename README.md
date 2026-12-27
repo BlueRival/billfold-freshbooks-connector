@@ -100,6 +100,8 @@ verifier of its own, so give each an address of its own, for example with the ki
 - FreshBooks cuts a text that is too long without saying so. The connector lists the limits, and a longer text is refused.
 - A bill, a credit note and a journal entry are in the books at once: they have no draft. A journal entry cannot be
   deleted.
+- FreshBooks keeps no record of a refund: money that is paid back lowers the payment or the credit it came from.
+  `capabilities()` lists both kinds of refund as `absent`.
 - A payment is for one invoice, or for none, which makes it a prepayment. It cannot be changed. A payment of a bill is for
   one bill. A payment of more than is owed is refused, where FreshBooks would make a credit without saying so.
 - Which invoice a credit is used on is read and not written.

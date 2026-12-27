@@ -1,5 +1,10 @@
 # Change log
 
+## 0.0.20 - 2026-12-27
+
+- `capabilities().absent` says that FreshBooks has no refunds.
+- Needs `@billfold/server` 0.0.84 or newer.
+
 ## 0.0.19 - 2026-12-27
 
 - Internal: no test calls the vendor.

@@ -1,13 +1,52 @@
 # @billfold/freshbooks
 
-The FreshBooks connector of [Billfold](https://bluerival.com/oss/billfold), which puts one interface in front of many online
-accounting systems.
+<img src="https://bluerival.com/oss/billfold/_assets/_mascot/icon_center_300.png" alt="The Billfold emperor penguin" width="180" align="right">
 
-**It is in work, and it is not on npm yet.** It signs in, and reads the company, the chart of accounts, the items, the tax
-rates, the contacts, the invoices, credit notes and bills with the payments on them, the journal entries, the ledger lines
-and the reports made from them. It writes contacts, items, invoices, credit notes, bills, payments and journal entries.
-The work is tracked in
-[BlueRival/billfold#23](https://github.com/BlueRival/billfold/issues/23).
+[![Release](https://github.com/BlueRival/billfold-freshbooks-connector/actions/workflows/release.yml/badge.svg)](https://github.com/BlueRival/billfold-freshbooks-connector/actions/workflows/release.yml)
+[![codecov](https://codecov.io/gh/BlueRival/billfold-freshbooks-connector/branch/main/graph/badge.svg)](https://codecov.io/gh/BlueRival/billfold-freshbooks-connector)
+[![Quality Gate Status](https://sonarqube.us/api/project_badges/measure?project=BlueRival_billfold-freshbooks-connector&metric=alert_status)](https://sonarqube.us/summary/new_code?id=BlueRival_billfold-freshbooks-connector)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/BlueRival/billfold-freshbooks-connector/badge)](https://scorecard.dev/viewer/?uri=github.com/BlueRival/billfold-freshbooks-connector)
+[![Socket Badge](https://badge.socket.dev/npm/package/@billfold/freshbooks)](https://badge.socket.dev/npm/package/@billfold/freshbooks)
+
+**Reads and writes the books of a FreshBooks business through the one interface of Billfold.**
+
+[Documentation](https://bluerival.com/oss/billfold/freshbooks) | [Change log](https://github.com/BlueRival/billfold-freshbooks-connector/blob/main/CHANGELOG.md)
+
+This is the FreshBooks connector for [Billfold](https://bluerival.com/oss/billfold). It is a test release: see "Known
+gaps". Billfold is not affiliated with or endorsed by FreshBooks.
+
+- **One export:** the package gives you `freshbooks`, which you pass to the functions of `@billfold/server`.
+- **Several businesses:** one sign-in reaches every business whose books the user can open.
+- **Reports:** Billfold computes them from the ledger lines and the documents, on the accrual basis.
+- **Typed:** ships its types, for `import` and for `require`.
+
+<br clear="right">
+
+## Install
+
+```sh
+npm install @billfold/server @billfold/freshbooks
+```
+
+Node.js 22.18.0 or newer. The first two numbers of the version must match those of `@billfold/server`.
+
+## Quick start
+
+```ts
+import { startSignIn } from '@billfold/server';
+import { freshbooks } from '@billfold/freshbooks';
+
+const started = await startSignIn({
+  connector: freshbooks,
+  options: { clientId: 'your client ID', clientSecret: 'your client secret' },
+  access: 'read',
+  redirectUri: 'https://app.test/callback',
+  state: 'a value that ties the answer to this user',
+});
+if (started.ok) {
+  console.log(started.value.url); // Send the user to this address.
+}
+```
 
 ## Register an app at FreshBooks
 
@@ -88,8 +127,6 @@ verifier of its own, so give each an address of its own, for example with the ki
 - The aged reports are refused while an invoice, a bill or a credit in another currency is open, since FreshBooks gives no
   exchange rate.
 - An account whose category the connector does not know gets the general type of its part of the books.
-
-Billfold is not affiliated with or endorsed by FreshBooks.
 
 ## Contribute
 

@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.16 - 2026-12-27
+
+- The README shows how to install the package, with a first example.
+
 ## 0.0.15 - 2026-12-27
 
 - Internal: Bump oxlint from 1.98.0 to 1.99.0

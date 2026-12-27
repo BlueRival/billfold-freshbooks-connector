@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.6 - 2026-12-27
+
+- Added: read journal entries and ledger lines, and get the reports made from them.
+
 ## 0.0.5 - 2026-12-27
 
 - Added: read bills and bill payments.

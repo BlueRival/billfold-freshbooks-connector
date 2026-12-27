@@ -1,6 +1,6 @@
 {
   "name": "@billfold/freshbooks",
-  "version": "0.0.24",
+  "version": "0.0.25",
   "description": "FreshBooks connector for Billfold.",
   "keywords": [
     "accounting",
@@ -43,13 +43,13 @@
     "zod": "4.6.7"
   },
   "peerDependencies": {
-    "@billfold/server": ">=0.0.89 <0.1.0"
+    "@billfold/server": ">=0.0.90 <0.1.0"
   },
   "publishConfig": {
     "access": "public"
   },
   "devDependencies": {
-    "@billfold/server": "0.0.89",
+    "@billfold/server": "0.0.90",
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
     "husky": "9.1.7",

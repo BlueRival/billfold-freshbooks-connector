@@ -31,6 +31,7 @@ import { journalEntries } from './journal';
 import { ledger } from './ledger';
 import { payments } from './payment';
 import { taxRates } from './tax';
+import { webhookSetup } from './webhook-setup';
 
 // Core computes the reports from the ledger lines.
 const ACCRUAL = { basis: ['accrual'] } as const;
@@ -89,4 +90,5 @@ export const adapterOf = (): Adapter => ({
     tax_rate: taxRates,
   },
   ledger,
+  webhookSetup,
 });

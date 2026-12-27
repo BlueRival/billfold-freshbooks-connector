@@ -7,12 +7,12 @@
 // verifier, the code that FreshBooks sent when the address was registered.
 
 import { createError, err, ok } from '@billfold/server/connector';
-import type { WebhookReader } from '@billfold/server/connector';
+import type { WebhookCode, WebhookReader } from '@billfold/server/connector';
 import { TenantId } from '@billfold/server';
 import type { ObjectType } from '@billfold/server';
 
 /** The nouns with webhooks that are records of the unified model, and every type each can be. */
-const TYPES = new Map<string, readonly ObjectType[]>([
+export const TYPES = new Map<string, readonly ObjectType[]>([
   ['bill', ['bill']],
   ['bill_vendor', ['contact']],
   ['client', ['contact']],
@@ -30,7 +30,37 @@ const signedText = (form: Readonly<URLSearchParams>): string =>
     .map(([name, value]) => `${JSON.stringify(name)}: ${JSON.stringify(value)}`)
     .join(', ')}}`;
 
+// The name of the request that asks whether an address is the host's. It is not signed with anything known.
+const ASKS = 'callback.verify';
+
+const CODE = /^(?<id>\d+) (?<verifier>\S+)$/;
+
+/** The registration and its verifier, of a code that `confirmOf` made. */
+export function readCode(
+  code: string,
+): { readonly id: string; readonly verifier: string } | undefined {
+  const { id, verifier } = CODE.exec(code)?.groups ?? {};
+  return id === undefined || verifier === undefined
+    ? undefined
+    : { id, verifier };
+}
+
+/** The code in a request that confirms an address, for `WebhookSetup.confirm`. */
+function confirmOf({
+  body,
+}: Parameters<WebhookReader['read']>[0]): WebhookCode | undefined {
+  const form = new URLSearchParams(body);
+  const tenantId = TenantId.safeParse(form.get('account_id'));
+  const code = `${form.get('object_id') ?? ''} ${form.get('verifier') ?? ''}`;
+  return form.get('name') === ASKS &&
+    tenantId.success &&
+    readCode(code) !== undefined
+    ? { tenantId: tenantId.data, code }
+    : undefined;
+}
+
 export const webhooks: WebhookReader = {
+  confirmOf,
   read: (request, secret) => {
     const form = new URLSearchParams(request.body);
     const signature = request.headers['x-freshbooks-hmac-sha256'];

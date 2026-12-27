@@ -53,6 +53,10 @@
   the records have no time. A deleted credit cannot be restored (`errno` 11007).
 - FreshBooks has no vendor credits (no page names any). The capabilities say so, and core makes the aged payables without
   them (BlueRival/billfold#310).
+- FreshBooks has no refunds either, decided 2026-12-27 (issue 45). No page of the API names any. Its help pages say to lower
+  the payment or the credit by what is paid back (https://support.freshbooks.com/hc/en-us/articles/115011722588 and
+  https://support.freshbooks.com/hc/en-us/articles/115011590827, read as a search engine quotes them). So the balances
+  are right without a record.
 - Invoices with taxes, checked with eight of them: a line has up to two taxes, a compounded one is also on the first, the
   tax is rounded once for each tax of the invoice, and a discount comes off before tax.
 - A surcharge cannot be written by an app (`errno` 1038), so none was seen. An invoice that has one is not refused, since

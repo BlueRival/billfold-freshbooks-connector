@@ -1,5 +1,10 @@
 # Change log
 
+## 0.0.22 - 2026-12-27
+
+- Added: create, change and delete tax rates.
+- Needs `@billfold/server` 0.0.86 or newer.
+
 ## 0.0.21 - 2026-12-27
 
 - Added: `connection.webhooks` turns the webhooks of a company on and off.

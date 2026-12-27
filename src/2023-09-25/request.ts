@@ -80,6 +80,18 @@ export const accountWrite = (
   { path, ...write }: Write,
 ): HttpRequest => put(`${BASE}/account/${tenant.tenantId}/${path}`, write);
 
+/** The delete of a record that then is gone. */
+export const accountErase = (
+  { tenant }: CallContext,
+  { path, operation }: Pick<Write, 'path' | 'operation'>,
+): HttpRequest => ({
+  method: 'DELETE',
+  url: `${BASE}/account/${tenant.tenantId}/${path}`,
+  headers: { accept: 'application/json' },
+  operation,
+  retrySafe: true,
+});
+
 /** An address of the ledger of the company. */
 function ledgerUrl({ tenant }: CallContext, path: string): Result<string> {
   const { businessUuid } = tenant.attributes;

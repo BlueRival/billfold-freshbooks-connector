@@ -1,0 +1,15 @@
+{
+  "source": "https://www.freshbooks.com/api/taxes",
+  "operation": "delete",
+  "id": "21",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {}
+    }
+  },
+  "request": ""
+}

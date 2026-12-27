@@ -8,7 +8,7 @@
   calls (chart of accounts, journal entries, financial reports) use the `business_uuid` from the identity call. All
   three are tenant attributes. Refresh token rotates on every refresh and only one is live (`every_refresh`).
 - Contacts: clients (customers) and vendors are separate: `contactRoles: separate`.
-- Objects: clients, items, taxes (read), invoices, credit notes, payments, bills, bill vendors, bill payments, journal
+- Objects: clients, items, taxes, invoices, credit notes, payments, bills, bill vendors, bill payments, journal
   entries where the API allows writes; expenses are out of scope for version 1. Accounts are read from the chart of
   accounts where the API exposes them.
 - Sync: `updated_min` search filter (`best_effort`). Deletes via `vis_state` (deleted) on list with a filter.
@@ -98,6 +98,10 @@
   before, so no change is missed.
 - `search[vis_state]=1` lists the deleted clients, vendors, items, invoices, payments, bills and bill payments, with the
   time of the deletion, apart from bill payments. A deleted tax is gone.
+- Taxes, settled in the test company on 2026-12-27: a new one needs a name (`errno` 1001 without) that no other tax has
+  (13002) and that has at most 15 characters (413, 1017), and an amount from 0 to 100 (1018). An amount is rounded to 4
+  decimals without a word, so the connector refuses more. A PUT changes the name or the amount. A DELETE answers 200, and
+  404 (1012) from then on. There is no archive, and no field for a tax authority, so `reportedLikeId` is not supported.
 
 ## Writes, settled in the test company, 2026-12-26
 

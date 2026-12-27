@@ -1,0 +1,37 @@
+{
+  "source": "https://www.freshbooks.com/api/taxes",
+  "operation": "update",
+  "id": "21",
+  "input": {
+    "name": "City tax",
+    "ratePercent": "2.5"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "tax": {
+            "id": 21,
+            "taxid": 21,
+            "accounting_systemid": "ACCT1",
+            "updated": "2026-01-02 09:30:00",
+            "name": "City tax",
+            "number": null,
+            "amount": "2.5",
+            "compound": false
+          }
+        }
+      }
+    }
+  },
+  "request": {
+    "tax": {
+      "name": "City tax",
+      "amount": "2.5"
+    }
+  }
+}

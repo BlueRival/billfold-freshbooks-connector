@@ -1,4 +1,4 @@
-// Creates a record of an account, and changes one by its id.
+// Creates a record of an account, and changes or deletes one by its id.
 // Written from https://www.freshbooks.com/api/active_deleted: a change is a PUT to the address of the
 // record. The answer has the whole record, as a read does. A create is not sent again after a lost
 // answer, because FreshBooks takes no key that would keep it from making a second record.
@@ -10,7 +10,7 @@ import { DELETED } from './map/body';
 import type { Body } from './map/body';
 import { ID, one, recordOf } from './reads';
 import type { Endpoint } from './reads';
-import { accountWrite } from './request';
+import { accountErase, accountWrite } from './request';
 
 export async function createOne<V, R>(
   ctx: CallContext,
@@ -69,3 +69,20 @@ export const deleteOf =
     const found = await ctx.http.json(request, Anything);
     return found.ok ? ok(undefined) : found;
   };
+
+/** Deletes a record for good, where FreshBooks has no `vis_state` for it. */
+export async function eraseOne(
+  ctx: CallContext,
+  { path, type }: Pick<Endpoint<never, never>, 'path' | 'type'>,
+  id: string,
+): Promise<Result<void>> {
+  if (!ID.test(id)) {
+    return err(createError('not_found'));
+  }
+  const request = accountErase(ctx, {
+    path: `${path}/${id}`,
+    operation: `${type}.delete`,
+  });
+  const sent = await ctx.http.text(request);
+  return sent.ok ? ok(undefined) : sent;
+}

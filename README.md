@@ -117,8 +117,8 @@ Webhooks start after that. `connection.webhooks.turnOff({ address })` stops them
 - A prepayment and an overpayment are payments, with an id that starts with `credit:`, and what is not used yet is
   unallocated. A payment made from a credit is an allocation of that credit, not a payment.
 - A payment does not say which account the money went into.
-- The aged reports can be made for today or any day before. They are refused while an invoice, a bill or a credit in another currency is open, since FreshBooks gives no
-  exchange rate.
+- The aged reports can be made for today or any day before. Like the other reports, they leave out invoices, bills and
+  credits in another currency.
 - An account whose category the connector does not know gets the general type of its part of the books.
 
 ## Contribute

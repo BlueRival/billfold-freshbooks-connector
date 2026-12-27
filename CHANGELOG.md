@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.11 - 2026-12-27
+
+- Added: read the webhooks of FreshBooks with `readWebhook`.
+
 ## 0.0.10 - 2026-12-27
 
 - Added: write contacts, items, invoices, credit notes, bills, payments and journal entries.

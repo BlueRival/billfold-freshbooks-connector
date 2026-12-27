@@ -278,10 +278,10 @@ export function moneyFrom(one: Settled): Mapped<Payment> {
       amount: credit.minor,
       reference: credit.source.credit_number,
       memo: credit.source.notes,
-      allocations: used.map(({ invoiceId, amount }) => ({
+      allocations: used.map(({ invoiceId, ...rest }) => ({
         documentType: 'invoice',
         documentId: invoiceId,
-        amount,
+        ...rest,
       })),
       unallocated: balance,
     }),

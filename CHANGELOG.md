@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.13 - 2026-12-27
+
+- Internal: a command that loads test data into an empty FreshBooks company.
+
 ## 0.0.12 - 2026-12-27
 
 - Added: get the aged payables, and see in `capabilities()` what FreshBooks does not have.

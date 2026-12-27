@@ -6,9 +6,10 @@
 import { AdapterId } from '@billfold/server/connector';
 import type { Adapter } from '@billfold/server/connector';
 import { accounts } from './account';
-import { ACCOUNT, ITEM, TAX_RATE } from './capabilities';
+import { ACCOUNT, INVOICE, ITEM, TAX_RATE } from './capabilities';
 import { classify } from './classify';
 import { company } from './company';
+import { invoices } from './invoice';
 import { items } from './item';
 import { taxRates } from './tax';
 
@@ -16,7 +17,12 @@ const CAPABILITIES: Adapter['capabilities'] = {
   // A client and a vendor are two records.
   contactRoles: 'separate',
   currencies: 'any',
-  objects: { account: ACCOUNT, item: ITEM, tax_rate: TAX_RATE },
+  objects: {
+    account: ACCOUNT,
+    invoice: INVOICE,
+    item: ITEM,
+    tax_rate: TAX_RATE,
+  },
   reports: {},
 };
 
@@ -30,5 +36,10 @@ export const adapterOf = (): Adapter => ({
   limits: LIMITS,
   classify,
   company,
-  objects: { account: accounts, item: items, tax_rate: taxRates },
+  objects: {
+    account: accounts,
+    invoice: invoices,
+    item: items,
+    tax_rate: taxRates,
+  },
 });

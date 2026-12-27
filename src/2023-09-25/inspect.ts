@@ -15,6 +15,7 @@ import { canRead } from '../scopes';
 // The area of the scopes that each type needs. A type that is not here is never offered.
 const AREAS = [
   ['account', 'reports'],
+  ['invoice', 'invoices'],
   ['item', 'billable_items'],
   ['tax_rate', 'taxes'],
 ] as const;

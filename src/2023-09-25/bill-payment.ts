@@ -19,6 +19,7 @@ import { z } from 'zod';
 import { LEFT_OUT, present, statusOf, vendorId } from './map/common';
 import type { Mapped } from './map/common';
 import { Money, minorIn } from './map/money';
+import { deletedOf } from './deleted';
 import { kept, readsOf } from './reads';
 import { accountRead } from './request';
 
@@ -147,4 +148,11 @@ export const billPayments: HandlerOf<'bill_payment'> = {
     const [payment] = items.value;
     return payment === undefined ? err(createError('not_found')) : ok(payment);
   },
+  listDeleted: deletedOf([
+    {
+      path: 'bill_payments/bill_payments',
+      names: ['bill_payments', 'bill_payment'],
+      type: 'bill_payment',
+    },
+  ]),
 };

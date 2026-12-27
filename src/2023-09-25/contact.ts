@@ -20,7 +20,9 @@ import {
   vendorId,
 } from './map/common';
 import type { Mapped } from './map/common';
-import { getOf, listOf, partOf } from './reads';
+import { deletedOf } from './deleted';
+import { NewYorkTime, UtcTime } from './map/times';
+import { getOf, listOf, partOf, updatedAt } from './reads';
 import type { Endpoint } from './reads';
 
 const Text = z.string().nullish();
@@ -50,6 +52,8 @@ const Client = z.object({
   s_code: Text,
   s_country: Text,
   vis_state: z.int(),
+  signup_date: UtcTime.nullish(),
+  updated: NewYorkTime.nullish(),
 });
 type Client = z.infer<typeof Client>;
 
@@ -70,6 +74,8 @@ const Vendor = z.object({
   postal_code: Text,
   country: Text,
   vis_state: z.int(),
+  created_at: UtcTime.nullish(),
+  updated_at: UtcTime.nullish(),
 });
 type Vendor = z.infer<typeof Vendor>;
 
@@ -146,6 +152,8 @@ export function clientFrom(client: Client): Mapped<Contact> {
       taxNumber: client.vat_number,
       currency: client.currency_code,
       addresses: clientAddresses(client),
+      createdAt: client.signup_date,
+      updatedAt: client.updated,
     }),
   ).data;
 }
@@ -172,6 +180,8 @@ export function vendorFrom(vendor: Vendor): Mapped<Contact> {
       currency: vendor.currency_code,
       accountNumber: vendor.account_number,
       addresses: vendorAddresses(vendor),
+      createdAt: vendor.created_at,
+      updatedAt: vendor.updated_at,
     }),
   ).data;
 }
@@ -180,6 +190,7 @@ const CLIENTS: Endpoint<Client, Contact> = {
   path: 'users/clients',
   names: ['clients', 'client'],
   type: 'contact',
+  searches: true,
   schema: Client,
   map: clientFrom,
 };
@@ -197,7 +208,22 @@ const GETS = new Map([
 ]);
 
 export const contacts: HandlerOf<'contact'> = {
-  list: listOf([partOf(CLIENTS), partOf(VENDORS)]),
+  list: listOf([partOf(CLIENTS, updatedAt), partOf(VENDORS, updatedAt)]),
+  listDeleted: deletedOf([
+    {
+      path: CLIENTS.path,
+      names: CLIENTS.names,
+      type: 'contact',
+      searches: true,
+      idOf: customerId,
+    },
+    {
+      path: VENDORS.path,
+      names: VENDORS.names,
+      type: 'contact',
+      idOf: vendorId,
+    },
+  ]),
   get: async (ctx, id) => {
     const [role = '', number = '', ...rest] = id.split(':');
     const get = rest.length === 0 ? GETS.get(role) : undefined;

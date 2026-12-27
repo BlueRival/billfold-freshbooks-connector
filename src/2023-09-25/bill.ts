@@ -9,6 +9,7 @@
 // - A line has up to two taxes by name and percent, never by id, so taxRateId is left out.
 // - A line names a category of expenses. FreshBooks gives no ledger account for a category
 //   (`account_uuid` was null for each of the 59), so accountId is left out.
+// - The list ignores `search[updated_min]`, so each bill is read and compared with the moment asked for.
 
 import { Bill, CurrencyCode } from '@billfold/server';
 import type { HandlerOf } from '@billfold/server/connector';
@@ -17,6 +18,8 @@ import { LEFT_OUT, present, statusOf, vendorId } from './map/common';
 import type { Mapped } from './map/common';
 import { Money, minorIn } from './map/money';
 import type { Minor } from './map/money';
+import { deletedOf } from './deleted';
+import { UtcTime } from './map/times';
 import { readsOf } from './reads';
 
 const Text = z.string().nullish();
@@ -41,6 +44,8 @@ const Source = z.object({
   due_date: Text,
   currency_code: CurrencyCode,
   vis_state: z.int(),
+  created_at: UtcTime.nullish(),
+  updated_at: UtcTime.nullish(),
   amount: Money,
   tax_amount: Money,
   total_amount: Money,
@@ -90,15 +95,22 @@ export function billFrom(source: Source): Mapped<Bill> {
       taxTotal: minor(source.tax_amount),
       total: minor(source.total_amount),
       balance,
+      createdAt: source.created_at,
+      updatedAt: source.updated_at,
     }),
   ).data;
 }
 
-export const bills: HandlerOf<'bill'> = readsOf({
-  path: 'bills/bills',
-  names: ['bills', 'bill'],
-  type: 'bill',
-  query: { 'include[]': 'vendor' },
-  schema: Source,
-  map: billFrom,
-});
+export const bills: HandlerOf<'bill'> = {
+  ...readsOf({
+    path: 'bills/bills',
+    names: ['bills', 'bill'],
+    type: 'bill',
+    query: { 'include[]': 'vendor' },
+    schema: Source,
+    map: billFrom,
+  }),
+  listDeleted: deletedOf([
+    { path: 'bills/bills', names: ['bills', 'bill'], type: 'bill' },
+  ]),
+};

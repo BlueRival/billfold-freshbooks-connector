@@ -3,13 +3,15 @@
 // so it has a sales side only. One with an inventory count is inventory; FreshBooks does not say
 // whether another one is a product or a service, so it is non_inventory. tax1 and tax2 are the ids of
 // its taxes, 0 for none. The unified item has one tax rate for its sales, so an item with two taxes
-// leaves taxRateId out. The page does not state the time zone of `updated`, so it is left out.
+// leaves taxRateId out.
 
 import { Item as UnifiedItem } from '@billfold/server';
 import type { HandlerOf } from '@billfold/server/connector';
 import { z } from 'zod';
 import { LEFT_OUT, present, statusOf } from './map/common';
 import type { Mapped } from './map/common';
+import { deletedOf } from './deleted';
+import { NewYorkTime } from './map/times';
 import { readsOf } from './reads';
 
 const Item = z.object({
@@ -22,6 +24,7 @@ const Item = z.object({
   tax1: z.int().nullish(),
   tax2: z.int().nullish(),
   vis_state: z.int(),
+  updated: NewYorkTime.nullish(),
 });
 type Item = z.infer<typeof Item>;
 
@@ -54,14 +57,26 @@ export function itemFrom(item: Item): Mapped<UnifiedItem> {
         taxRateId: taxOf(item),
       }),
       quantityOnHand: isCounted ? String(item.inventory) : undefined,
+      updatedAt: item.updated,
     }),
   ).data;
 }
 
-export const items: HandlerOf<'item'> = readsOf({
-  path: 'items/items',
-  names: ['items', 'item'],
-  type: 'item',
-  schema: Item,
-  map: itemFrom,
-});
+export const items: HandlerOf<'item'> = {
+  ...readsOf({
+    path: 'items/items',
+    names: ['items', 'item'],
+    type: 'item',
+    searches: true,
+    schema: Item,
+    map: itemFrom,
+  }),
+  listDeleted: deletedOf([
+    {
+      path: 'items/items',
+      names: ['items', 'item'],
+      type: 'item',
+      searches: true,
+    },
+  ]),
+};

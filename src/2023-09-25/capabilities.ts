@@ -22,12 +22,14 @@ function readOnly(
   ]);
 }
 
-// No list can ask for what changed yet: the time zone of FreshBooks' times is not known.
 const READS = {
   createModes: [],
   modifiedSince: 'none',
   optimisticConcurrency: false,
 } as const;
+
+// FreshBooks does not say that every change of a record moves its time.
+const CHANGES = { ...READS, modifiedSince: 'best_effort' } as const;
 
 const TIMES = ['version', 'createdAt', 'updatedAt'] as const;
 
@@ -40,10 +42,12 @@ export const ACCOUNT = {
 } as const;
 
 export const CONTACT = {
-  ...READS,
+  ...CHANGES,
   fields: readOnly(
     [
       'id',
+      'createdAt',
+      'updatedAt',
       'status',
       'name',
       'isCustomer',
@@ -67,15 +71,16 @@ export const CONTACT = {
       'addresses.country',
       'addresses.countryCode',
     ],
-    [...TIMES, 'addresses.line3'],
+    ['version', 'addresses.line3'],
   ),
 } as const;
 
 export const ITEM = {
-  ...READS,
+  ...CHANGES,
   fields: readOnly(
     [
       'id',
+      'updatedAt',
       'status',
       'name',
       'code',
@@ -87,7 +92,8 @@ export const ITEM = {
       'quantityOnHand',
     ],
     [
-      ...TIMES,
+      'version',
+      'createdAt',
       'sales.accountId',
       'sales.description',
       'purchase',
@@ -100,18 +106,20 @@ export const ITEM = {
 } as const;
 
 export const TAX_RATE = {
-  ...READS,
+  ...CHANGES,
   fields: readOnly(
-    ['id', 'status', 'name', 'ratePercent'],
-    [...TIMES, 'code', 'appliesTo'],
+    ['id', 'updatedAt', 'status', 'name', 'ratePercent'],
+    ['version', 'createdAt', 'code', 'appliesTo'],
   ),
 } as const;
 
 export const INVOICE = {
-  ...READS,
+  ...CHANGES,
   fields: readOnly(
     [
       'id',
+      'createdAt',
+      'updatedAt',
       'number',
       'contactId',
       'status',
@@ -133,7 +141,7 @@ export const INVOICE = {
       'balance',
     ],
     [
-      ...TIMES,
+      'version',
       'exchangeRate',
       'lines.itemId',
       'lines.accountId',
@@ -147,32 +155,46 @@ export const INVOICE = {
   ),
 } as const;
 
+// The fields of a payment are the same whichever way the money goes, apart from its time.
+const PAYMENT_FIELDS = [
+  'id',
+  'status',
+  'contactId',
+  'date',
+  'currency',
+  'amount',
+  'memo',
+  'allocations',
+  'allocations.documentType',
+  'allocations.documentId',
+  'allocations.amount',
+  'unallocated',
+] as const;
+const NOT_IN_PAYMENTS = [
+  'version',
+  'createdAt',
+  'exchangeRate',
+  'accountId',
+  'reference',
+] as const;
+
 export const PAYMENT = {
+  ...CHANGES,
+  fields: readOnly([...PAYMENT_FIELDS, 'updatedAt'], NOT_IN_PAYMENTS),
+} as const;
+
+export const BILL_PAYMENT = {
   ...READS,
-  fields: readOnly(
-    [
-      'id',
-      'status',
-      'contactId',
-      'date',
-      'currency',
-      'amount',
-      'memo',
-      'allocations',
-      'allocations.documentType',
-      'allocations.documentId',
-      'allocations.amount',
-      'unallocated',
-    ],
-    [...TIMES, 'exchangeRate', 'accountId', 'reference'],
-  ),
+  fields: readOnly(PAYMENT_FIELDS, [...NOT_IN_PAYMENTS, 'updatedAt']),
 } as const;
 
 export const BILL = {
-  ...READS,
+  ...CHANGES,
   fields: readOnly(
     [
       'id',
+      'createdAt',
+      'updatedAt',
       'number',
       'contactId',
       'status',
@@ -193,7 +215,7 @@ export const BILL = {
       'balance',
     ],
     [
-      ...TIMES,
+      'version',
       'exchangeRate',
       'reference',
       'memo',
@@ -207,9 +229,6 @@ export const BILL = {
     ],
   ),
 } as const;
-
-// The fields of a payment are the same whichever way the money goes.
-export const BILL_PAYMENT = PAYMENT;
 
 export const JOURNAL_ENTRY = {
   ...READS,

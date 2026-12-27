@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.26 - 2026-12-27
+
+- Internal: Codecov checks the coverage floor of 90 percent.
+
 ## 0.0.25 - 2026-12-27
 
 - Fixed: the aged reports were refused while a record in another currency was open.

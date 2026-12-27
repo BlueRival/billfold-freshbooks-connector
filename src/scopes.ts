@@ -13,6 +13,8 @@ const AREAS = [
   'bill_vendors',
   'billable_items',
   'invoices',
+  'bills',
+  'bill_payments',
   'payments',
   'taxes',
   'journal_entries',

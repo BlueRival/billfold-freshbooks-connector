@@ -42,6 +42,19 @@
 - `vis_state` of clients and vendors: 1 is deleted and 2 is archived. A list has the active and the archived records. A
   deleted one can still be read by its id, with `vis_state` 1.
 - A page after the last one is empty.
+- Bills: the vendor is in an answer only with `include[]=vendor`. `outstanding` is the total less the payments. FreshBooks
+  refuses a payment of more than is left (`errno` 41103). `tax_amount1` and `tax_amount2` of a line are texts with four
+  decimals, so the tax of a line is its `total_amount` less its `amount`.
+- The categories of expenses, which bill lines name, have an `account_uuid` that was null for each of the 59, in the test
+  company and in a real one. So a bill line has no account.
+- A bill payment does not name its vendor. The filter `search[ids][]` of the bills, once for each id, finds the bills of a
+  page of payments. A list of ids in one parameter, or numbered ones, does not work. A deleted bill is not found by it, and
+  its payments are in no list. An archived one is.
+- Money and credits of a client: an overpayment becomes two payments, one on the invoice with `overpaymentid` and one on
+  a new credit with `creditid`. A credit note (`goodwill`) and a prepayment also come with a payment on the credit. A
+  credit used on an invoice is a payment with `from_credit` true, and nothing in it names the credit it came from. `paid`
+  of a credit stays its full amount after it is used. Only the balance of all credits of a client is given
+  (`include[]=credit_balance`).
 - Times have no zone in them. `updated` of a client is the time in New York (5 hours behind UTC in December, and 4 in
   the summer example on the page). `signup_date` of a client, and `created_at` and `updated_at` of a vendor, are UTC.
   No record has times yet (issue 10): the other records are still to be tried.
@@ -51,7 +64,6 @@
 
 - Which scope the chart of accounts needs, and whether the sign-in address takes `scope`.
 - That a discount comes off before tax is inferred from the example on the page: it does not show the lines.
-- Whether a payment made from a credit names that credit, and how an overpayment is recorded. Both are left out of the
-  payments until credit notes are built.
+- How to give credit notes a balance and allocations (issue 16): FreshBooks does not say which credit paid an invoice.
 - What a surcharge does to the total. An invoice that has one is refused until then.
 - The full list of account sub types, and the values of the status of an expense.

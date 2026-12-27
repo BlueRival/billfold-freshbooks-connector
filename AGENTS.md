@@ -14,7 +14,6 @@ The connector is in work. The table says where each part goes; parts that are no
 | `src/auth.ts`, `src/scopes.ts`, `src/options.ts` | Sign-in, the scopes it asks for, and the settings of the app |
 | `src/2023-09-25` | The adapter for one version of the API: one file per record type, and `map/` for the mappings |
 | `test` | Unit tests, the contract suite of core on `test/fixtures`, and one test through `connect` |
-| `test/live` | The client suite of core, and more checks, against a FreshBooks test account |
 | `test/real` | A run of the packed package |
 | `.agents/decisions.md` | What is decided for FreshBooks, and what is not settled |
 | `.agents/vendor.md` | Research notes on FreshBooks' API, with a source address per fact |
@@ -37,7 +36,8 @@ The connector is in work. The table says where each part goes; parts that are no
 ## Checks
 
 `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run typecheck:package`, `npm test`,
-`npm run test:real`. `npm run test:live` needs a demo company and is never part of CI.
+`npm run test:real`. No test calls the vendor: a sandbox only answers, by hand and outside the
+tests, what the vendor's documentation leaves out.
 
 ## Read when
 

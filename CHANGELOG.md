@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.7 - 2026-12-27
+
+- Added: times on records, lists of what changed since a moment, and lists of what was deleted.
+
 ## 0.0.6 - 2026-12-27
 
 - Added: read journal entries and ledger lines, and get the reports made from them.

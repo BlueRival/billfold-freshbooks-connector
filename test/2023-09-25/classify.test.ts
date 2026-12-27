@@ -14,6 +14,11 @@ describe('what an answer means', () => {
     [405, '', { kind: 'error', code: 'internal', vendorCode: '405' }],
     [501, '', { kind: 'error', code: 'internal', vendorCode: '501' }],
     [503, '', { kind: 'retry', reason: 'unavailable' }],
+    [
+      500,
+      '{"code":2,"message":"Could not find ManualJournalEntry uuid"}',
+      { kind: 'error', code: 'not_found' },
+    ],
   ])('%d %s', (status, bodyText, meaning) => {
     expect(classify({ status, bodyText, headers: {} })).toEqual(meaning);
   });

@@ -13,6 +13,8 @@ import {
   CONTACT,
   INVOICE,
   ITEM,
+  JOURNAL_ENTRY,
+  LEDGER_LINE,
   PAYMENT,
   TAX_RATE,
 } from './capabilities';
@@ -23,8 +25,13 @@ import { company } from './company';
 import { contacts } from './contact';
 import { invoices } from './invoice';
 import { items } from './item';
+import { journalEntries } from './journal';
+import { ledger } from './ledger';
 import { payments } from './payment';
 import { taxRates } from './tax';
+
+// Core computes the reports from the ledger lines.
+const ACCRUAL = { basis: ['accrual'] } as const;
 
 const CAPABILITIES: Adapter['capabilities'] = {
   // A client and a vendor are two records.
@@ -37,10 +44,17 @@ const CAPABILITIES: Adapter['capabilities'] = {
     contact: CONTACT,
     invoice: INVOICE,
     item: ITEM,
+    journal_entry: JOURNAL_ENTRY,
+    ledger_line: LEDGER_LINE,
     payment: PAYMENT,
     tax_rate: TAX_RATE,
   },
-  reports: {},
+  reports: {
+    trial_balance: ACCRUAL,
+    profit_and_loss: ACCRUAL,
+    balance_sheet: ACCRUAL,
+    general_ledger: ACCRUAL,
+  },
 };
 
 const LIMITS: Adapter['limits'] = [
@@ -60,7 +74,9 @@ export const adapterOf = (): Adapter => ({
     contact: contacts,
     invoice: invoices,
     item: items,
+    journal_entry: journalEntries,
     payment: payments,
     tax_rate: taxRates,
   },
+  ledger,
 });

@@ -20,6 +20,8 @@ const AREAS = [
   ['contact', ['clients', 'bill_vendors']],
   ['invoice', ['invoices']],
   ['item', ['billable_items']],
+  ['journal_entry', ['journal_entries']],
+  ['ledger_line', ['reports']],
   ['payment', ['payments']],
   ['tax_rate', ['taxes']],
 ] as const;
@@ -42,6 +44,14 @@ export async function inspect(
     ),
   );
   return await Promise.resolve(
-    ok({ adapterId: adapter.id, capabilities: { ...capabilities, objects } }),
+    ok({
+      adapterId: adapter.id,
+      capabilities: {
+        ...capabilities,
+        objects,
+        // Every report is computed from the accounts and the ledger lines.
+        reports: types.includes('ledger_line') ? capabilities.reports : {},
+      },
+    }),
   );
 }

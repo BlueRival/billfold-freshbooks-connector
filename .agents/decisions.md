@@ -42,6 +42,18 @@
 - `vis_state` of clients and vendors: 1 is deleted and 2 is archived. A list has the active and the archived records. A
   deleted one can still be read by its id, with `vis_state` 1.
 - A page after the last one is empty.
+- Ledger lines come from the general ledger, and core computes the reports from them. The trial balance it computes was
+  the same as the one of FreshBooks for each account. The balance sheet of FreshBooks has no account ids.
+- A report spans at most ten years, and one of the ledger has no pages. Reports allow 100 calls a minute.
+- The books of each currency are apart, with no exchange rate. A report without `currency_code` is in the home currency and
+  holds no line of another one. How a host can tell is BlueRival/billfold#309.
+- The taxes of a bill are posted to expense accounts ("Sales Taxes Paid"). The trial balance has them. The profit and
+  loss does not, and its net profit differs by them.
+- The profit and loss on the cash basis answered 400 for the test company, so only the accrual basis is given (issue 17).
+- `journal_entries/journal_entry_details`, the older list, has no bills, no other currency and other account ids, and was
+  empty for a real company. It is not used.
+- Journal entries: the pages are `page_number` and `page_size`. One entry is read by its id, which the manual does not say.
+  An unknown id answers 500 with "Could not find". A name and a number are required.
 - Bills: the vendor is in an answer only with `include[]=vendor`. `outstanding` is the total less the payments. FreshBooks
   refuses a payment of more than is left (`errno` 41103). `tax_amount1` and `tax_amount2` of a line are texts with four
   decimals, so the tax of a line is its `total_amount` less its `amount`.

@@ -3,6 +3,7 @@
 // id. The ledger is under the business instead, by its business_uuid.
 
 import { createError, err, ok } from '@billfold/server/connector';
+import type { z } from 'zod';
 import type {
   CallContext,
   HttpRequest,
@@ -17,15 +18,16 @@ export interface Read {
   readonly path: string;
   readonly operation: string;
   readonly query?: Readonly<Record<string, string>>;
+  readonly headers?: Readonly<Record<string, string>>;
 }
 
 const get = (
   url: string,
-  { operation, query }: Omit<Read, 'path'>,
+  { operation, query, headers }: Omit<Read, 'path'>,
 ): HttpRequest => ({
   method: 'GET',
   url,
-  headers: { accept: 'application/json' },
+  headers: { accept: 'application/json', ...headers },
   ...(query === undefined ? {} : { query }),
   operation,
   retrySafe: true,
@@ -38,7 +40,7 @@ export const accountRead = (
 ): HttpRequest => get(`${BASE}/account/${tenant.tenantId}/${path}`, read);
 
 /** A read of the ledger of the company. */
-export function ledgerRead(
+function ledgerRead(
   { tenant }: CallContext,
   { path, ...read }: Read,
 ): Result<HttpRequest> {
@@ -46,4 +48,18 @@ export function ledgerRead(
   return businessUuid === undefined
     ? err(createError('auth_required'))
     : ok(get(`${BASE}/businesses/${businessUuid}/${path}`, read));
+}
+
+/** What an address of the ledger answers, read with the schema. */
+export async function ledgerJson<T>(
+  ctx: CallContext,
+  schema: z.ZodType<T>,
+  read: Read,
+): Promise<Result<T>> {
+  const request = ledgerRead(ctx, read);
+  if (!request.ok) {
+    return request;
+  }
+  const found = await ctx.http.json(request.value, schema);
+  return found.ok ? ok(found.value.value) : found;
 }

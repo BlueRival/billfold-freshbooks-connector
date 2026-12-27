@@ -15,6 +15,9 @@ const Faults = z.object({
   }),
 });
 
+// The journal entries answer 500 for an id that is not there.
+const Missing = z.object({ message: z.string().startsWith('Could not find') });
+
 const BY_STATUS: Readonly<Record<number, Classification>> = {
   401: { kind: 'error', code: 'auth_required' },
   403: { kind: 'error', code: 'permission_denied' },
@@ -46,6 +49,9 @@ export function classify(response: HttpResponse): Classification {
   }
   if (status === 429) {
     return limited(headers);
+  }
+  if (readJson(response.bodyText, Missing) !== undefined) {
+    return { kind: 'error', code: 'not_found' };
   }
   return status >= 500 && status !== 501
     ? { kind: 'retry', reason: 'unavailable' }

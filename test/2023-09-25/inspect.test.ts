@@ -16,11 +16,13 @@ describe('what a company lets a connection read', () => {
         'payment',
         'bill',
         'bill_payment',
+        'journal_entry',
+        'ledger_line',
       ],
     ],
     [
       ['user:taxes:read', 'user:reports:read'],
-      ['account', 'tax_rate'],
+      ['account', 'tax_rate', 'ledger_line'],
     ],
     [['user:clients:read'], []],
     [['user:clients:read', 'user:bill_vendors:read'], ['contact']],
@@ -38,5 +40,7 @@ describe('what a company lets a connection read', () => {
     expect(found.ok && Object.keys(found.value.capabilities.objects)).toEqual(
       types,
     );
+    const reports = found.ok ? found.value.capabilities.reports : {};
+    expect('trial_balance' in reports).toBe(types.includes('ledger_line'));
   });
 });

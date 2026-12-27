@@ -210,3 +210,52 @@ export const BILL = {
 
 // The fields of a payment are the same whichever way the money goes.
 export const BILL_PAYMENT = PAYMENT;
+
+export const JOURNAL_ENTRY = {
+  ...READS,
+  fields: readOnly(
+    [
+      'id',
+      'status',
+      'number',
+      'date',
+      'currency',
+      'memo',
+      'lines',
+      'lines.id',
+      'lines.accountId',
+      'lines.side',
+      'lines.amount',
+    ],
+    [
+      ...TIMES,
+      'exchangeRate',
+      'lines.description',
+      'lines.contactId',
+      'lines.taxRateId',
+      'lines.taxAmount',
+      'lines.tracking',
+      'lines.tracking.categoryId',
+      'lines.tracking.optionId',
+    ],
+  ),
+} as const;
+
+export const LEDGER_LINE = {
+  ...READS,
+  fields: readOnly(
+    [
+      'id',
+      'sourceType',
+      'sourceId',
+      'date',
+      'accountId',
+      'side',
+      'amount',
+      'currency',
+      'homeAmount',
+      'description',
+    ],
+    ['contactId', 'tracking', 'tracking.categoryId', 'tracking.optionId'],
+  ),
+} as const;

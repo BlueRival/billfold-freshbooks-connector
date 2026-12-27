@@ -42,6 +42,14 @@
 - `vis_state` of clients and vendors: 1 is deleted and 2 is archived. A list has the active and the archived records. A
   deleted one can still be read by its id, with `vis_state` 1.
 - A page after the last one is empty.
+- Credits, decided 2026-12-26 (issue 16): the oldest credit of a client in a currency is used first, by its date and then
+  its id. One use can take from several credits. What is left equals the balance FreshBooks gives. Each read of a credit
+  needs all credits and all uses of the client, so a list of credits is one page made of all of them.
+- A prepayment and an overpayment are payments with the id `credit:<id>`. Using a credit changes no time of it, so
+  credit notes have no filter for changes, and a list of changed payments always has every prepayment and overpayment.
+- Lists of credits take `search[clientid]`, `search[updated_min]` and `search[vis_state]`, though the page names none and
+  the records have no time. A deleted credit cannot be restored (`errno` 11007).
+- The aged payables are not offered: core needs vendor credits for them, and FreshBooks has none (BlueRival/billfold#310).
 - Invoices with taxes, checked with eight of them: a line has up to two taxes, a compounded one is also on the first, the
   tax is rounded once for each tax of the invoice, and a discount comes off before tax.
 - A surcharge cannot be written by an app (`errno` 1038), so none was seen. An invoice that has one is not refused, since
@@ -84,5 +92,4 @@
 
 
 - Which scope the chart of accounts needs, and whether the sign-in address takes `scope`.
-- How to give credit notes a balance and allocations (issue 16): FreshBooks does not say which credit paid an invoice.
 - The full list of account sub types, and the values of the status of an expense.

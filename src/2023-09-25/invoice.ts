@@ -20,6 +20,7 @@ import type { HandlerOf } from '@billfold/server/connector';
 import { z } from 'zod';
 import { LEFT_OUT, customerId, present, statusOf } from './map/common';
 import type { Mapped } from './map/common';
+import { Line as CommonLine, areTaxed, lineFrom, sumOf } from './map/lines';
 import { Money, minorIn } from './map/money';
 import type { Minor } from './map/money';
 import { deletedOf } from './deleted';
@@ -31,16 +32,9 @@ const Text = z.string().nullish();
 /** A percent, as text. */
 const Percent = z.coerce.number().nullish();
 
-const Line = z.object({
+const Line = CommonLine.extend({
   lineid: z.union([z.int(), z.string()]),
-  name: Text,
-  description: Text,
-  qty: z.string(),
-  unit_cost: Money,
-  amount: Money,
-  taxName1: Text,
   taxAmount1: Percent,
-  taxName2: Text,
   taxAmount2: Percent,
   compounded_tax: z.boolean().nullish(),
 });
@@ -70,29 +64,16 @@ type Source = z.infer<typeof Source>;
 
 const DRAFT = 1;
 
-const lineFrom = (line: Line, minor: Minor) => ({
-  id: String(line.lineid),
-  description: [line.name, line.description].filter(Boolean).join('\n'),
-  quantity: line.qty,
-  unitPrice: line.unit_cost.amount,
-  amount: minor(line.amount),
-});
-
 /** The lines, with the discount of the whole invoice as the last one. */
 function linesOf(source: Source, minor: Minor) {
   const discount = minor(source.discount_total ?? { amount: '0' });
   return [
-    ...source.lines.map(line => lineFrom(line, minor)),
+    ...source.lines.map(line => lineFrom(line.lineid, line, minor)),
     ...(discount === 0
       ? []
       : [{ description: source.discount_description, amount: discount }]),
   ];
 }
-
-const isTaxed = ({ lines }: Source): boolean =>
-  lines.some(
-    ({ taxName1, taxName2 }) => Boolean(taxName1) || Boolean(taxName2),
-  );
 
 function stateOf({ status }: Source, balance: number): DocumentStatus {
   if (status === DRAFT) {
@@ -101,11 +82,7 @@ function stateOf({ status }: Source, balance: number): DocumentStatus {
   return balance === 0 ? 'closed' : 'open';
 }
 
-interface Amount {
-  readonly amount: number | undefined;
-}
-const sumOf = (lines: readonly Amount[]): number =>
-  lines.reduce((sum, { amount = Number.NaN }) => sum + amount, 0);
+type Amounts = Parameters<typeof sumOf>[0];
 
 /** What a line is taxed, as a part of its amount. A compounded tax is also on the first one. */
 function rateOf(line: Line): number {
@@ -129,11 +106,7 @@ function expectedTax(source: Source, subtotal: number, minor: Minor): number {
 }
 
 /** The surcharge as a line, when the total holds it. */
-function surchargeOf(
-  source: Source,
-  lines: readonly Amount[],
-  minor: Minor,
-): readonly Amount[] {
+function surchargeOf(source: Source, lines: Amounts, minor: Minor): Amounts {
   const amount = minor(source.surcharge_total ?? { amount: '0' });
   const total = minor(source.amount) ?? Number.NaN;
   const subtotal = sumOf(lines);
@@ -142,11 +115,11 @@ function surchargeOf(
 }
 
 /** The amounts, or nothing when they do not add up as the page says. */
-function totalsOf(source: Source, lines: readonly Amount[], minor: Minor) {
+function totalsOf(source: Source, lines: Amounts, minor: Minor) {
   const total = minor(source.amount) ?? Number.NaN;
   const subtotal = sumOf(lines);
   const taxTotal = total - subtotal;
-  return taxTotal === 0 || isTaxed(source)
+  return taxTotal === 0 || areTaxed(source.lines)
     ? { subtotal, taxTotal, total }
     : undefined;
 }
@@ -169,7 +142,7 @@ export function invoiceFrom(source: Source): Mapped<Invoice> {
       issueDate: source.create_date,
       dueDate: source.due_date,
       currency: source.currency_code,
-      taxMode: isTaxed(source) ? 'exclusive' : 'none',
+      taxMode: areTaxed(source.lines) ? 'exclusive' : 'none',
       reference: source.po_number,
       memo: source.notes,
       lines: lines.map(line => ({ ...present(line), tracking: [] })),

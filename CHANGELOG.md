@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.9 - 2026-12-27
+
+- Added: read credit notes, prepayments and overpayments, and get the aged receivables.
+
 ## 0.0.8 - 2026-12-27
 
 - Fixed: an invoice with a surcharge failed the whole list.

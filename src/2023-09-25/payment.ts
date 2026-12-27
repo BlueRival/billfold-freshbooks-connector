@@ -1,9 +1,10 @@
-// Reads the payments that customers made on invoices.
+// Reads the payments of customers: those on invoices, then the money that went onto a credit.
 // Written from https://www.freshbooks.com/api/payments (opened 2026-12-25). `amount` is what was "paid on
 // invoice", so each payment is used in full for its one invoice. The list asks for
-// payment_or_credit=invoice, which "returns payments": money that went onto a credit of the client is
-// not on an invoice, and comes with the credit notes. A payment with from_credit was "converted from a
-// Credit on a Client's account". It is no money received, so it is left out.
+// payment_or_credit=invoice, which "returns payments". An overpaid invoice has one payment of what it
+// cost, and the rest is an overpayment (credits.ts). A payment with from_credit was "converted from a
+// Credit on a Client's account". It is no money received, so it is left out, and is an allocation of its
+// credit.
 // FreshBooks gives no account that the money went into.
 
 import { CurrencyCode, Payment } from '@billfold/server';
@@ -14,7 +15,9 @@ import type { Mapped } from './map/common';
 import { Money, minorIn } from './map/money';
 import { deletedOf } from './deleted';
 import { NewYorkTime } from './map/times';
-import { readsOf } from './reads';
+import { creditGet, creditId, creditsPart, moneyFrom } from './credits';
+import { getOf, listOf, partOf, updatedAt } from './reads';
+import type { Endpoint } from './reads';
 
 const Source = z.object({
   id: z.int(),
@@ -60,22 +63,40 @@ export function paymentFrom(source: Source): Mapped<Payment> {
   ).data;
 }
 
+const PAYMENTS: Endpoint<Source, Payment> = {
+  path: 'payments/payments',
+  names: ['payments', 'payment'],
+  type: 'payment',
+  searches: true,
+  listQuery: { 'search[payment_or_credit]': 'invoice' },
+  schema: Source,
+  map: paymentFrom,
+};
+const getPayment = getOf(PAYMENTS);
+const getMoney = creditGet(moneyFrom);
+
+const CREDIT = creditId('');
+
 export const payments: HandlerOf<'payment'> = {
-  ...readsOf({
-    path: 'payments/payments',
-    names: ['payments', 'payment'],
-    type: 'payment',
-    searches: true,
-    listQuery: { 'search[payment_or_credit]': 'invoice' },
-    schema: Source,
-    map: paymentFrom,
-  }),
+  // A use of a credit does not change the time of the credit, so every one is given each time.
+  list: listOf([partOf(PAYMENTS, updatedAt), creditsPart(moneyFrom)]),
+  get: async (ctx, id) =>
+    id.startsWith(CREDIT)
+      ? await getMoney(ctx, id.slice(CREDIT.length))
+      : await getPayment(ctx, id),
   listDeleted: deletedOf([
     {
-      path: 'payments/payments',
-      names: ['payments', 'payment'],
+      path: PAYMENTS.path,
+      names: PAYMENTS.names,
       type: 'payment',
       searches: true,
+    },
+    {
+      path: 'credit_notes/credit_notes',
+      names: ['credit_notes', 'credit_note'],
+      type: 'payment',
+      searches: true,
+      idOf: creditId,
     },
   ]),
 };

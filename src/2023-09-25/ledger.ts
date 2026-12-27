@@ -10,7 +10,8 @@
 //   its invoice. A journal entry (`adjustment`) and a tax of a bill name no more than that.
 // - A line has no id. One is made from its record, account, date, side and amount, and a count tells
 //   equal lines apart. The order of the lines changes between two answers, so they are sorted first.
-// - A credit is `other`: it is a credit note, a prepayment or an overpayment, and none is read yet.
+// - A credit is a credit note, or a payment when it is a prepayment or an overpayment. Only the
+//   reference tells which: "Credit Note C-1", "Prepayment Credit C-3".
 // - A line names no client or vendor.
 
 import { CurrencyCode, LedgerLine, LocalDate } from '@billfold/server';
@@ -24,6 +25,7 @@ import {
 } from '@billfold/server/connector';
 import type { LedgerHandler, Result } from '@billfold/server/connector';
 import { z } from 'zod';
+import { creditId } from './credits';
 import { present } from './map/common';
 import { Money, minorIn } from './map/money';
 import type { Minor } from './map/money';
@@ -71,7 +73,7 @@ const Report = z.object({
 /** What a posting comes from, and the id of that record when it can be read. */
 interface Source {
   readonly type: LedgerSource;
-  readonly id?: number | null | undefined;
+  readonly id?: number | string | null | undefined;
 }
 
 const SOURCES: Readonly<Record<string, (posting: Posting) => Source>> = {
@@ -80,6 +82,11 @@ const SOURCES: Readonly<Record<string, (posting: Posting) => Source>> = {
   bill: ({ billid: id }) => ({ type: 'bill', id }),
   bill_payment: ({ bill_paymentid: id }) => ({ type: 'bill_payment', id }),
   adjustment: () => ({ type: 'journal_entry' }),
+  // The text is in English, because the report is asked for in English.
+  credit: ({ reference, creditid: id }) =>
+    reference?.startsWith('Credit Note ') === true
+      ? { type: 'credit_note', id }
+      : { type: 'payment', id: typeof id === 'number' ? creditId(id) : id },
 };
 
 const sourceOf = (posting: Posting): Source =>
@@ -239,6 +246,7 @@ export const ledger: LedgerHandler = {
       path: 'reports/general_ledger',
       operation: 'ledger_line.list',
       query: {
+        locale: 'en',
         start_date: from.value,
         end_date: isLast ? query.to : dayBefore(next),
       },

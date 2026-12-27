@@ -1,0 +1,143 @@
+{
+  "source": "https://www.freshbooks.com/api/credits",
+  "operation": "list",
+  "complete": true,
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "credit_notes": [
+              {
+                "id": 71,
+                "creditid": 71,
+                "clientid": 806,
+                "credit_type": "goodwill",
+                "credit_number": "C-71",
+                "create_date": "2026-01-12",
+                "currency_code": "USD",
+                "amount": {
+                  "amount": "21.00",
+                  "code": "USD"
+                },
+                "paid": {
+                  "amount": "21.00",
+                  "code": "USD"
+                },
+                "payment_status": "paid",
+                "notes": "Thanks",
+                "vis_state": 0,
+                "lines": [
+                  {
+                    "taskno": 1,
+                    "creditid": 71,
+                    "name": "Goodwill",
+                    "description": "For the delay",
+                    "qty": "1",
+                    "unit_cost": {
+                      "amount": "20.00",
+                      "code": "USD"
+                    },
+                    "amount": {
+                      "amount": "20.00",
+                      "code": "USD"
+                    },
+                    "taxName1": "GST",
+                    "taxAmount1": "5",
+                    "taxName2": null,
+                    "taxAmount2": "0",
+                    "compounded_tax": false
+                  }
+                ]
+              },
+              {
+                "id": 72,
+                "creditid": 72,
+                "clientid": 806,
+                "credit_type": "prepayment",
+                "credit_number": "C-72",
+                "create_date": "2026-01-12",
+                "currency_code": "USD",
+                "amount": {
+                  "amount": "20.00",
+                  "code": "USD"
+                },
+                "paid": {
+                  "amount": "20.00",
+                  "code": "USD"
+                },
+                "payment_status": "paid",
+                "notes": "Thanks",
+                "vis_state": 0,
+                "lines": [
+                  {
+                    "taskno": 1,
+                    "creditid": 72,
+                    "name": "Goodwill",
+                    "description": "For the delay",
+                    "qty": "1",
+                    "unit_cost": {
+                      "amount": "20.00",
+                      "code": "USD"
+                    },
+                    "amount": {
+                      "amount": "20.00",
+                      "code": "USD"
+                    },
+                    "taxName1": null,
+                    "taxAmount1": "0",
+                    "taxName2": null,
+                    "taxAmount2": "0",
+                    "compounded_tax": false
+                  }
+                ]
+              }
+            ],
+            "page": 1,
+            "pages": 1,
+            "per_page": 100,
+            "total": 2
+          }
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "payments": [
+            {
+              "id": 43,
+              "invoiceid": 32,
+              "clientid": 806,
+              "creditid": null,
+              "from_credit": true,
+              "amount": {
+                "amount": "25.00",
+                "code": "USD"
+              },
+              "date": "2026-01-20",
+              "type": "Credit",
+              "note": "",
+              "updated": "2026-01-20 09:30:00",
+              "vis_state": 0
+            }
+          ],
+          "page": 1,
+          "pages": 1,
+          "per_page": 100,
+          "total": 1
+        }
+      }
+    }
+  }
+}

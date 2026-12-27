@@ -17,6 +17,7 @@ const AREAS = [
   ['account', 'reports'],
   ['invoice', 'invoices'],
   ['item', 'billable_items'],
+  ['payment', 'payments'],
   ['tax_rate', 'taxes'],
 ] as const;
 

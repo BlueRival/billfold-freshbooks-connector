@@ -47,6 +47,7 @@ const REASONS: Readonly<Record<string, RejectionReason>> = {
   11003: 'duplicate_number',
   41005: 'duplicate_number',
   12002: 'duplicate_name',
+  13002: 'duplicate_name',
   31002: 'duplicate_name',
 };
 

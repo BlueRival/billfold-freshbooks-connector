@@ -144,11 +144,15 @@ export const ITEM = {
 export const TAX_RATE = {
   ...CHANGES,
   ...WEBHOOKS,
-  fields: readOnly(
-    ['id', 'updatedAt', 'status', 'name', 'ratePercent'],
-    ['version', 'createdAt', 'code', 'appliesTo'],
-  ),
-} as const;
+  fields: {
+    ...readOnly(
+      ['id', 'updatedAt', 'status'],
+      ['version', 'createdAt', 'code', 'appliesTo', 'reportedLikeId'],
+    ),
+    name: { ...text(15), create: 'required' as const },
+    ratePercent: { ...WRITE, create: 'required' as const },
+  },
+};
 
 // FreshBooks works out every amount, so a line has a quantity and a price or neither, and its tax is not
 // written. A tax is always beside the amounts, never in them.

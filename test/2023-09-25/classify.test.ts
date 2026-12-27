@@ -23,6 +23,7 @@ describe('what an answer means', () => {
     [422, fault(1004), rejected('1004')],
     [422, fault(1004, 'email'), { ...rejected('1004'), paths: ['email'] }],
     [422, fault(12002, 'name'), rejected('12002', 'duplicate_name')],
+    [422, fault(13002, 'name'), rejected('13002', 'duplicate_name')],
     [
       422,
       fault(1004, 'customerid'),

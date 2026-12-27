@@ -77,7 +77,9 @@ Webhooks start after that. `connection.webhooks.turnOff({ address })` stops them
 
 ## Known gaps
 
-- Accounts and tax rates are read and not written.
+- Accounts are read and not written.
+- A tax rate has a name and a percentage only: FreshBooks keeps no tax authority and no line of a tax return for it. It
+  cannot be archived. A percentage with more than 4 decimals is refused, where FreshBooks would round it.
 - FreshBooks works out every amount itself: the quantity of a line times its price, and the tax on top. A line whose
   amount is another one is refused before anything is sent, and the tax amount of a line cannot be written. The amounts
   of an invoice or a bill never hold the tax.

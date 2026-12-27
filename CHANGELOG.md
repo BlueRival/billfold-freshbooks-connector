@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.24 - 2026-12-27
+
+- The trial balance, the profit and loss and the balance sheet can be read on the cash basis.
+
 ## 0.0.23 - 2026-12-27
 
 - The aged receivables and payables can be made for a past day.

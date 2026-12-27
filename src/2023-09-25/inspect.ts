@@ -40,6 +40,8 @@ const NEEDS: Readonly<Record<string, readonly string[]>> = {
   aged_receivables: ['contact', 'credit_note', 'invoice', 'payment'],
   aged_payables: ['contact', 'bill', 'bill_payment'],
 };
+// What the cash basis needs too.
+const CASH = ['bill', 'bill_payment', 'credit_note', 'invoice', 'payment'];
 
 /** The types whose every area can be read with these scopes. */
 const readable = (scopes: readonly string[] | undefined): readonly string[] =>
@@ -69,13 +71,20 @@ const isRead = (operation: Operation): boolean => READS.includes(operation);
 
 type Reports = Inspection['capabilities']['reports'];
 
-/** The reports whose every record can be read. */
-const reportsOf = (reports: Reports, types: readonly string[]): Reports =>
-  Object.fromEntries(
-    Object.entries(reports).filter(([kind]) =>
-      (NEEDS[kind] ?? STATEMENT).every(type => types.includes(type)),
-    ),
+/** The reports whose every record can be read, on the bases whose every record can be. */
+const reportsOf = (reports: Reports, types: readonly string[]): Reports => {
+  const isKnown = (type: string): boolean => types.includes(type);
+  return Object.fromEntries(
+    Object.entries(reports)
+      .filter(([kind]) => (NEEDS[kind] ?? STATEMENT).every(isKnown))
+      .map(([kind, report]) => [
+        kind,
+        CASH.every(isKnown)
+          ? report
+          : { ...report, basis: report.basis.filter(one => one !== 'cash') },
+      ]),
   );
+};
 
 export async function inspect(
   adapter: Adapter,

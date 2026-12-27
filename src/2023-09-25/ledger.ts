@@ -9,8 +9,8 @@
 // - A line names its record by the first id of invoiceid, creditid and so on. A payment also names
 //   its invoice. A line of a journal entry (`adjustment`) has only the texts of the entry, so the entry is
 //   found by its day, text, account and amount. Where two entries fit, or the
-//   connection may not read them, the line names none. A tax of a
-//   bill names no record.
+//   connection may not read them, the line names none. The tax of a
+//   bill names its bill (test company, 2026-12-27).
 // - A line has no id. One is made from its record, account, date, side and amount, and a count tells
 //   equal lines apart. The order of the lines changes between two answers, so they are sorted first.
 // - A credit is a credit note, or a payment when it is a prepayment or an overpayment. Only the

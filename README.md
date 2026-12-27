@@ -17,7 +17,8 @@ gaps". Billfold is not affiliated with or endorsed by FreshBooks.
 
 - **One export:** the package gives you `freshbooks`, which you pass to the functions of `@billfold/server`.
 - **Several businesses:** one sign-in reaches every business whose books the user can open.
-- **Reports:** Billfold computes them from the ledger lines and the documents, on the accrual basis.
+- **Reports:** Billfold computes them from the ledger lines and the documents. The trial balance, the profit and loss and
+  the balance sheet are on the accrual and the cash basis, the others on the accrual basis.
 - **Typed:** ships its types, for `import` and for `require`.
 
 <br clear="right">
@@ -105,9 +106,10 @@ Webhooks start after that. `connection.webhooks.turnOff({ address })` stops them
 - The ledger lines and the reports are in the home currency and hold no document in another currency. FreshBooks keeps the
   books of each currency apart, gives no exchange rate, and leaves them out of its own reports in the same way.
   `capabilities()` says so with `ledgerCurrencies: 'home_only'`.
-- The trial balance, the balance sheet, the profit and loss and the general ledger are on the accrual basis. The profit
-  and loss counts the taxes of bills as an expense, as the trial balance of FreshBooks does; the profit and loss of
-  FreshBooks leaves them out.
+- The profit and loss counts the taxes of bills as an expense, as the trial balance of FreshBooks does; on the accrual
+  basis the profit and loss of FreshBooks leaves them out.
+- On the cash basis an invoice, a bill or a credit note counts in the share that was paid or used, on that day. Two things
+  differ from the cash basis of FreshBooks: journal entries count, and an invoice paid with a credit note is no income.
 - Lists give what changed since a moment for contacts, items, tax rates, invoices, payments and bills. The list of what was
   deleted has all of these but tax rates, and payments of bills.
 - FreshBooks does not say which credit paid an invoice. The connector takes the oldest credit of a client in a currency

@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.17 - 2026-12-27
+
+- Internal: the live tests use the shared helpers of the testkit.
+
 ## 0.0.16 - 2026-12-27
 
 - The README shows how to install the package, with a first example.

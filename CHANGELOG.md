@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.10 - 2026-12-27
+
+- Added: write contacts, items, invoices, credit notes, bills, payments and journal entries.
+
 ## 0.0.9 - 2026-12-27
 
 - Added: read credit notes, prepayments and overpayments, and get the aged receivables.

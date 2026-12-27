@@ -139,12 +139,72 @@ describe('an invoice', () => {
     expect(plain).toMatchObject({ total: 10_000, lines: [{ id: '1' }] });
   });
 
+  // Lines of 100.00, a surcharge of 3.00, and the taxes and totals of FreshBooks' own rules.
+  it.each([
+    ['no tax, in the total', {}, '103.00', 0, 300],
+    ['no tax, not in the total', {}, '100.00', 0, undefined],
+    [
+      'two taxes, in the total',
+      { taxName1: 'GST', taxAmount1: '5', taxName2: 'PST', taxAmount2: '7.25' },
+      '115.25',
+      1225,
+      300,
+    ],
+    [
+      'compounded taxes, not in the total',
+      {
+        taxName1: 'GST',
+        taxAmount1: '5',
+        taxName2: 'PST',
+        taxAmount2: '7.25',
+        compounded_tax: true,
+      },
+      '112.61',
+      1261,
+      undefined,
+    ],
+  ])(
+    'with a surcharge and %s',
+    async (_what, tax, amount, taxTotal, surcharge) => {
+      const found = await read({
+        surcharge_total: { amount: '3.00' },
+        amount: { amount },
+        lines: [{ ...LINE, ...tax }],
+      });
+      // The list of lines must have the same length, so this also finds a line too many.
+      const extra = surcharge === undefined ? [] : [{ amount: surcharge }];
+      expect(found).toMatchObject({
+        taxTotal,
+        lines: [{ id: '1' }, ...extra],
+      });
+    },
+  );
+
+  it('with a discount is taxed on what is left', async () => {
+    const found = await read({
+      discount_total: { amount: '-15.00' },
+      amount: { amount: '139.50' },
+      surcharge_total: { amount: '3.00' },
+      lines: [
+        { ...LINE, taxName1: 'GST', taxAmount1: '5' },
+        { ...LINE, lineid: 2, amount: { amount: '50.00' } },
+      ],
+    });
+    expect(found).toMatchObject({ subtotal: 13_500, taxTotal: 450 });
+  });
+
+  it('without a line that costs something has no tax', async () => {
+    const free = { amount: '0.00' };
+    expect(
+      await read({ amount: free, lines: [{ ...LINE, amount: free }] }),
+    ).toMatchObject({ total: 0, taxTotal: 0 });
+  });
+
   it('that is deleted is left out', async () => {
     expect(await read({ vis_state: 1 })).toBeUndefined();
   });
 
   it.each([
-    ['a surcharge', { surcharge_total: { amount: '3.00' } }],
     [
       'a total that its untaxed lines do not add up to',
       { amount: { amount: '101.00' } },

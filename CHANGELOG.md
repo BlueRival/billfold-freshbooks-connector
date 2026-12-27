@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.8 - 2026-12-27
+
+- Fixed: an invoice with a surcharge failed the whole list.
+
 ## 0.0.7 - 2026-12-27
 
 - Added: times on records, lists of what changed since a moment, and lists of what was deleted.

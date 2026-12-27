@@ -7,9 +7,11 @@
 //   the invoice. A line has a name and a description, either of which may be empty.
 // - Tax: a line has up to two taxes by name and percent, never by id or amount, so taxRateId and
 //   taxAmount are left out. The tax of the invoice is what its total has beyond its lines.
-// - Discount: one for the whole invoice, read as a line of its own with a negative amount. In the
-//   page's example it comes off before tax: a discount_total of -5.00 at 5 percent, and a total of 104.50.
-// - A surcharge is in the answers and not on the page, so an invoice that has one is refused.
+// - Discount: one for the whole invoice, read as a line of its own with a negative amount. It comes off
+//   before tax (test company, 2026-12-26: 10 percent off 100.00 with a tax of 5 percent and 50.00
+//   without one gave 139.50).
+// - Surcharge: in the answers, not on the page, and an app cannot write it. Whether the total holds it
+//   is not known, so the percents of the taxes decide it. When it does, it is a line of its own.
 // - A payment on an invoice changes its `updated` too.
 
 import { CurrencyCode, Invoice } from '@billfold/server';
@@ -26,6 +28,9 @@ import { readsOf } from './reads';
 
 const Text = z.string().nullish();
 
+/** A percent, as text. */
+const Percent = z.coerce.number().nullish();
+
 const Line = z.object({
   lineid: z.union([z.int(), z.string()]),
   name: Text,
@@ -34,7 +39,10 @@ const Line = z.object({
   unit_cost: Money,
   amount: Money,
   taxName1: Text,
+  taxAmount1: Percent,
   taxName2: Text,
+  taxAmount2: Percent,
+  compounded_tax: z.boolean().nullish(),
 });
 type Line = z.infer<typeof Line>;
 
@@ -93,21 +101,54 @@ function stateOf({ status }: Source, balance: number): DocumentStatus {
   return balance === 0 ? 'closed' : 'open';
 }
 
-/** The amounts, or nothing when they do not add up as the page says. */
-function totalsOf(
-  source: Source,
-  lines: readonly { readonly amount: number | undefined }[],
-) {
-  const minor = minorIn(source.currency_code);
-  const total = minor(source.amount) ?? Number.NaN;
-  const subtotal = lines.reduce(
-    (sum, { amount = Number.NaN }) => sum + amount,
+interface Amount {
+  readonly amount: number | undefined;
+}
+const sumOf = (lines: readonly Amount[]): number =>
+  lines.reduce((sum, { amount = Number.NaN }) => sum + amount, 0);
+
+/** What a line is taxed, as a part of its amount. A compounded tax is also on the first one. */
+function rateOf(line: Line): number {
+  const first = (line.taxAmount1 ?? 0) / 100;
+  const second = (line.taxAmount2 ?? 0) / 100;
+  return first + second + (line.compounded_tax === true ? first * second : 0);
+}
+
+/** The tax by the percents of the lines, not rounded, after the discount that all of them share. */
+function expectedTax(source: Source, subtotal: number, minor: Minor): number {
+  const amounts = source.lines.map(line => ({
+    amount: minor(line.amount) ?? Number.NaN,
+    rate: rateOf(line),
+  }));
+  const full = sumOf(amounts);
+  const share = full === 0 ? 0 : subtotal / full;
+  return amounts.reduce(
+    (sum, { amount, rate }) => sum + amount * share * rate,
     0,
   );
+}
+
+/** The surcharge as a line, when the total holds it. */
+function surchargeOf(
+  source: Source,
+  lines: readonly Amount[],
+  minor: Minor,
+): readonly Amount[] {
+  const amount = minor(source.surcharge_total ?? { amount: '0' });
+  const total = minor(source.amount) ?? Number.NaN;
+  const subtotal = sumOf(lines);
+  const rest = total - subtotal - expectedTax(source, subtotal, minor);
+  return Math.abs(rest - Number(amount)) < Math.abs(rest) ? [{ amount }] : [];
+}
+
+/** The amounts, or nothing when they do not add up as the page says. */
+function totalsOf(source: Source, lines: readonly Amount[], minor: Minor) {
+  const total = minor(source.amount) ?? Number.NaN;
+  const subtotal = sumOf(lines);
   const taxTotal = total - subtotal;
-  const surcharge = minor(source.surcharge_total ?? { amount: '0' });
-  const fits = surcharge === 0 && (taxTotal === 0 || isTaxed(source));
-  return fits ? { subtotal, taxTotal, total } : undefined;
+  return taxTotal === 0 || isTaxed(source)
+    ? { subtotal, taxTotal, total }
+    : undefined;
 }
 
 /** The unified invoice, left out when it is deleted. */
@@ -117,7 +158,8 @@ export function invoiceFrom(source: Source): Mapped<Invoice> {
   }
   const minor = minorIn(source.currency_code);
   const balance = minor(source.outstanding) ?? Number.NaN;
-  const lines = linesOf(source, minor);
+  const own = linesOf(source, minor);
+  const lines = [...own, ...surchargeOf(source, own, minor)];
   return Invoice.safeParse(
     present({
       id: String(source.id),
@@ -131,7 +173,7 @@ export function invoiceFrom(source: Source): Mapped<Invoice> {
       reference: source.po_number,
       memo: source.notes,
       lines: lines.map(line => ({ ...present(line), tracking: [] })),
-      ...totalsOf(source, lines),
+      ...totalsOf(source, lines, minor),
       balance,
       createdAt: source.created_at,
       updatedAt: source.updated,

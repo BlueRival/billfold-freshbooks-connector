@@ -35,6 +35,8 @@ import { webhookSetup } from './webhook-setup';
 
 // Core computes the reports from the ledger lines.
 const ACCRUAL = { basis: ['accrual'] } as const;
+// Every posting of a document names it, so core can also count each one when it is paid.
+const BOTH_BASES = { basis: ['accrual', 'cash'] } as const;
 
 const CAPABILITIES: Adapter['capabilities'] = {
   // A client and a vendor are two records.
@@ -58,9 +60,9 @@ const CAPABILITIES: Adapter['capabilities'] = {
     tax_rate: TAX_RATE,
   },
   reports: {
-    trial_balance: ACCRUAL,
-    profit_and_loss: ACCRUAL,
-    balance_sheet: ACCRUAL,
+    trial_balance: BOTH_BASES,
+    profit_and_loss: BOTH_BASES,
+    balance_sheet: BOTH_BASES,
     general_ledger: ACCRUAL,
     // The records name every use of a payment and a credit with its day, so past days work too.
     aged_receivables: { ...ACCRUAL, anyDay: true },

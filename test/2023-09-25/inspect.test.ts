@@ -49,6 +49,9 @@ describe('what a company lets a connection read', () => {
     );
     const reports = found.ok ? found.value.capabilities.reports : {};
     expect('trial_balance' in reports).toBe(types.includes('ledger_line'));
+    expect(reports.trial_balance?.basis.includes('cash') ?? false).toBe(
+      types.includes('invoice'),
+    );
     expect('aged_receivables' in reports).toBe(types.includes('invoice'));
     expect('aged_payables' in reports).toBe(types.includes('bill_payment'));
   });

@@ -73,8 +73,12 @@
   loss does not, and its net profit differs by them.
 - The cash basis is not given by account: the profit and loss answers 400 for `cash_based` with `group_by_account` in two
   companies, for each period, and without the latter the income is one row with no account. The trial balance and the
-  general ledger take `cash_based` and give accrual amounts. So only the accrual basis is given (issue 17,
-  BlueRival/billfold#274).
+  general ledger take `cash_based` and give accrual amounts.
+- So core computes the cash basis (issue 17, BlueRival/billfold#274), from the ledger lines, which name their documents.
+  Compared by hand with the totals of the profit and loss of FreshBooks for the test company, 2026-12-27: a month was the
+  same but for one cent of rounding. In a longer period two things differ, and explain all of it: FreshBooks leaves the
+  journal entries out, and it counts an invoice that was paid with a credit note as income, without taking off the credit.
+  Its expenses on the cash basis hold the taxes of bills.
 - `journal_entries/journal_entry_details`, the older list, has no bills, no other currency and other account ids, and was
   empty for a real company. It is not used.
 - Journal entries: the pages are `page_number` and `page_size`. One entry is read by its id, which the manual does not say.

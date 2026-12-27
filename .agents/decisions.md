@@ -42,6 +42,8 @@
 - `vis_state` of clients and vendors: 1 is deleted and 2 is archived. A list has the active and the archived records. A
   deleted one can still be read by its id, with `vis_state` 1.
 - A page after the last one is empty.
+- A credit has no time, and its payment record (`search[payment_or_credit]=credit`, by `creditid`) has one. So a credit note
+  and a prepayment have the time of their last change.
 - Credits, decided 2026-12-26 (issue 16): the oldest credit of a client in a currency is used first, by its date and then
   its id. One use can take from several credits. What is left equals the balance FreshBooks gives. Each read of a credit
   needs all credits and all uses of the client, so a list of credits is one page made of all of them.
@@ -70,7 +72,8 @@
   refuses a payment of more than is left (`errno` 41103). `tax_amount1` and `tax_amount2` of a line are texts with four
   decimals, so the tax of a line is its `total_amount` less its `amount`.
 - The categories of expenses, which bill lines name, have an `account_uuid` that was null for each of the 59, in the test
-  company and in a real one. So a bill line has no account.
+  company and in a real one. Each had exactly one expense account of the same name, so the name finds the account. Three
+  expense accounts have no category: Sales Taxes Paid and one for each tax under it.
 - A bill payment does not name its vendor. The filter `search[ids][]` of the bills, once for each id, finds the bills of a
   page of payments. A list of ids in one parameter, or numbered ones, does not work. A deleted bill is not found by it, and
   its payments are in no list. An archived one is.
@@ -87,6 +90,39 @@
   before, so no change is missed.
 - `search[vis_state]=1` lists the deleted clients, vendors, items, invoices, payments, bills and bill payments, with the
   time of the deletion, apart from bill payments. A deleted tax is gone.
+
+## Writes, settled in the test company, 2026-12-26
+
+- A change is a PUT with only the fields that change, apart from journal entries, which need the whole entry, and bills,
+  which are refused without `lines` (`errno` 41002). `null` clears a text. An empty text does too, but is refused for an
+  email address. Delete is `vis_state` 1, archive 2, and 0 brings back an archived record and no deleted one.
+- A refused write answers 422, with `errno` and `field`. Journal entries answer 409 for a number that is taken, 400 for a
+  wrong number, and 500 for an account that is not there and for sides that do not match.
+- Texts that are too long are cut without an error, apart from the ones marked with an E, which are refused:
+  - client: organization 255, first and last name 50, email 100, phone 25, VAT number 30, street 50, second line 255,
+    city, province and country 50, postal code 13.
+  - vendor: name, first and last name, email and website 255, phone 25, account number 20, street, second line, city,
+    province and country 50, postal code 13.
+  - item: name 255 E, SKU 255. Invoice: number 10 E, PO number 255 E. Bill: number 20. Credit: number 10 E.
+  - journal entry: name 50 E, number 11 E with at least one digit.
+  - descriptions, notes and lines took 3,000 characters.
+- Two clients may share a name and an email. A vendor name (`errno` 31002), an item name (12002), a tax name (13002), an
+  invoice number (8003), a credit number (11003) and a bill number of the same vendor (41005) must be unique.
+- FreshBooks works out a line as its quantity times its price, rounded half away from zero. No amount of a line, tax or
+  document can be written. So an amount that is not that product is refused as `unsupported` before anything is sent.
+- An invoice is made as a draft, or with `status` 2, which puts it in the books and sends no email. The due day is not
+  written: `due_offset_days` is, and it stays when the day of the invoice changes. An unknown tax name on a line is
+  accepted, so the connector takes the name and percent from the tax rate.
+- An invoice with a payment cannot be deleted (`errno` 8004). A bill can be, and its payments go with it.
+- FreshBooks turns what is paid beyond an invoice into a credit without an error, puts a draft that is paid in the books,
+  and takes the contact from the invoice. So the invoice or the bill is read before a payment is made, and what does not
+  fit is refused.
+- A payment for no invoice is a credit of the type `prepayment`. FreshBooks lets a credit be used on an invoice and names
+  no credit, so allocations of a credit are not written.
+- A payment can change its amount, day and note in FreshBooks. Billfold has no update of a payment.
+- A line of the general ledger that comes from a journal entry has only the texts of the entry, and the list of entries
+  has no filter for days. The connector reads all entries when such a line is there, and only when the connection may
+  read them.
 
 ## Not settled
 

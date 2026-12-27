@@ -1,0 +1,321 @@
+{
+  "source": "https://www.freshbooks.com/api/invoices",
+  "operation": "update",
+  "id": "33",
+  "input": {
+    "contactId": "customer:807",
+    "issueDate": "2026-01-11",
+    "dueDate": "2026-02-11",
+    "currency": "USD",
+    "taxMode": "exclusive",
+    "number": "S-34",
+    "reference": "PO-10",
+    "memo": "Changed.",
+    "post": true,
+    "lines": [
+      {
+        "description": "Ash shelf",
+        "quantity": "3",
+        "unitPrice": "50.00",
+        "amount": 15000,
+        "taxRateId": "24",
+        "tracking": []
+      }
+    ]
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "invoice": {
+              "id": 33,
+              "invoiceid": 33,
+              "accounting_systemid": "ACCT1",
+              "invoice_number": "S-33",
+              "customerid": 806,
+              "create_date": "2026-01-10",
+              "due_date": "2026-02-09",
+              "due_offset_days": 30,
+              "currency_code": "USD",
+              "status": 1,
+              "v3_status": "sent",
+              "payment_status": "unpaid",
+              "vis_state": 0,
+              "po_number": "PO-9",
+              "notes": "Thanks.",
+              "amount": {
+                "amount": "105.00",
+                "code": "USD"
+              },
+              "paid": {
+                "amount": "0.00",
+                "code": "USD"
+              },
+              "outstanding": {
+                "amount": "105.00",
+                "code": "USD"
+              },
+              "discount_value": "0",
+              "discount_total": {
+                "amount": "0.00",
+                "code": "USD"
+              },
+              "discount_description": null,
+              "surcharge_total": {
+                "amount": "0.00",
+                "code": "USD"
+              },
+              "updated": "2026-01-05 09:30:00",
+              "created_at": "2026-01-05 09:30:00",
+              "lines": [
+                {
+                  "lineid": 1,
+                  "type": 0,
+                  "name": "",
+                  "description": "Oak shelf",
+                  "qty": "2",
+                  "unit_cost": {
+                    "amount": "50.00",
+                    "code": "USD"
+                  },
+                  "amount": {
+                    "amount": "100.00",
+                    "code": "USD"
+                  },
+                  "taxName1": "GST",
+                  "taxAmount1": "5",
+                  "taxName2": null,
+                  "taxAmount2": "0",
+                  "compounded_tax": false
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "taxes": [
+              {
+                "id": 21,
+                "taxid": 21,
+                "accounting_systemid": "ACCT1",
+                "updated": "2026-01-02 09:30:00",
+                "name": "State tax",
+                "number": null,
+                "amount": "8.25",
+                "compound": false
+              },
+              {
+                "id": 22,
+                "taxid": 22,
+                "accounting_systemid": "ACCT1",
+                "updated": "2026-01-02 09:30:00",
+                "name": "City tax",
+                "number": null,
+                "amount": "1.5",
+                "compound": false
+              },
+              {
+                "id": 23,
+                "taxid": 23,
+                "accounting_systemid": "ACCT1",
+                "updated": "2026-01-02 09:30:00",
+                "name": "GST",
+                "number": null,
+                "amount": "5",
+                "compound": false
+              },
+              {
+                "id": 24,
+                "taxid": 24,
+                "accounting_systemid": "ACCT1",
+                "updated": "2026-01-02 09:30:00",
+                "name": "Sales tax",
+                "number": null,
+                "amount": "10",
+                "compound": false
+              }
+            ],
+            "page": 1,
+            "pages": 1,
+            "per_page": 100,
+            "total": 4
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "invoice": {
+              "id": 33,
+              "invoiceid": 33,
+              "accounting_systemid": "ACCT1",
+              "invoice_number": "S-34",
+              "customerid": 807,
+              "create_date": "2026-01-11",
+              "due_date": "2026-02-11",
+              "due_offset_days": 31,
+              "currency_code": "USD",
+              "status": 2,
+              "v3_status": "sent",
+              "payment_status": "unpaid",
+              "vis_state": 0,
+              "po_number": "PO-10",
+              "notes": "Changed.",
+              "amount": {
+                "amount": "165.00",
+                "code": "USD"
+              },
+              "paid": {
+                "amount": "0.00",
+                "code": "USD"
+              },
+              "outstanding": {
+                "amount": "165.00",
+                "code": "USD"
+              },
+              "discount_value": "0",
+              "discount_total": {
+                "amount": "0.00",
+                "code": "USD"
+              },
+              "discount_description": null,
+              "surcharge_total": {
+                "amount": "0.00",
+                "code": "USD"
+              },
+              "updated": "2026-01-05 09:30:00",
+              "created_at": "2026-01-05 09:30:00",
+              "lines": [
+                {
+                  "lineid": 1,
+                  "type": 0,
+                  "name": "",
+                  "description": "Ash shelf",
+                  "qty": "3",
+                  "unit_cost": {
+                    "amount": "50.00",
+                    "code": "USD"
+                  },
+                  "amount": {
+                    "amount": "150.00",
+                    "code": "USD"
+                  },
+                  "taxName1": "Sales tax",
+                  "taxAmount1": "10",
+                  "taxName2": null,
+                  "taxAmount2": "0",
+                  "compounded_tax": false
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "taxes": [
+            {
+              "id": 21,
+              "taxid": 21,
+              "accounting_systemid": "ACCT1",
+              "updated": "2026-01-02 09:30:00",
+              "name": "State tax",
+              "number": null,
+              "amount": "8.25",
+              "compound": false
+            },
+            {
+              "id": 22,
+              "taxid": 22,
+              "accounting_systemid": "ACCT1",
+              "updated": "2026-01-02 09:30:00",
+              "name": "City tax",
+              "number": null,
+              "amount": "1.5",
+              "compound": false
+            },
+            {
+              "id": 23,
+              "taxid": 23,
+              "accounting_systemid": "ACCT1",
+              "updated": "2026-01-02 09:30:00",
+              "name": "GST",
+              "number": null,
+              "amount": "5",
+              "compound": false
+            },
+            {
+              "id": 24,
+              "taxid": 24,
+              "accounting_systemid": "ACCT1",
+              "updated": "2026-01-02 09:30:00",
+              "name": "Sales tax",
+              "number": null,
+              "amount": "10",
+              "compound": false
+            }
+          ],
+          "page": 1,
+          "pages": 1,
+          "per_page": 100,
+          "total": 4
+        }
+      }
+    }
+  },
+  "request": {
+    "invoice": {
+      "invoice_number": "S-34",
+      "create_date": "2026-01-11",
+      "currency_code": "USD",
+      "po_number": "PO-10",
+      "notes": "Changed.",
+      "customerid": "807",
+      "due_offset_days": 31,
+      "status": 2,
+      "lines": [
+        {
+          "type": 0,
+          "name": "",
+          "description": "Ash shelf",
+          "qty": "3",
+          "unit_cost": {
+            "amount": "50.00",
+            "code": "USD"
+          },
+          "taxName1": "Sales tax",
+          "taxAmount1": "10"
+        }
+      ],
+      "discount_value": 0
+    }
+  }
+}

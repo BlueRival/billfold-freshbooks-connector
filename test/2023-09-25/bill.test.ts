@@ -1,7 +1,7 @@
 import { RemoteId } from '@billfold/server';
 import { describe, expect, it } from 'vitest';
 import { bills } from '../../src/2023-09-25/bill';
-import { callContext, mockHttp, reply } from '../mock';
+import { CHART, TAXES, callContext, mockBooks, recordOf } from '../mock';
 
 const usd = (amount: string) => ({ amount, code: 'USD' });
 const LINE = {
@@ -11,13 +11,17 @@ const LINE = {
   unit_cost: usd('33.33'),
   amount: usd('99.99'),
   total_amount: usd('111.99'),
+  category: { id: 12, category: 'Office Supplies' },
   tax_name1: 'GST',
+  tax_percent1: '5',
   tax_name2: 'PST',
+  tax_percent2: '7',
 };
 const UNTAXED = {
   ...LINE,
   id: 2,
   total_amount: usd('99.99'),
+  category: { id: 13, category: 'Travel' },
   tax_name1: null,
   tax_name2: null,
 };
@@ -38,13 +42,11 @@ const BILL = {
 
 /** Reads a bill by its id, as FreshBooks gives it. */
 async function read(changes: object) {
-  const { http, sent } = mockHttp([
-    reply(
-      JSON.stringify({
-        response: { result: { bill: { ...BILL, ...changes } } },
-      }),
-    ),
-  ]);
+  const { http, sent } = mockBooks({
+    'GET 105': [recordOf('bill', { ...BILL, ...changes })],
+    'GET chart_of_accounts': [CHART],
+    'GET taxes': [TAXES],
+  });
   const found = await bills.get?.(callContext(http), RemoteId.parse('105'));
   return { sent, value: found?.ok === true ? found.value : found?.error.code };
 }
@@ -68,6 +70,7 @@ describe('a bill', () => {
           quantity: '3',
           unitPrice: '33.33',
           amount: 9999,
+          accountId: 'a1',
           taxAmount: 1200,
           tracking: [],
         },

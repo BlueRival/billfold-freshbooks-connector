@@ -1,4 +1,4 @@
-// Reads the payments made on bills.
+// Reads, creates and deletes the payments made on bills.
 // Written from https://www.freshbooks.com/api/bill_payments and https://www.freshbooks.com/api/bills
 // (opened 2026-12-26), and from the answers of a test company the same day.
 // - A payment is for one bill, in full: FreshBooks refuses more than the bill has left.
@@ -20,7 +20,13 @@ import { LEFT_OUT, present, statusOf, vendorId } from './map/common';
 import type { Mapped } from './map/common';
 import { Money, minorIn } from './map/money';
 import { deletedOf } from './deleted';
-import { kept, readsOf } from './reads';
+import { moneyTo } from './map/amounts';
+import { BILLS } from './map/bill';
+import { given } from './map/body';
+import { checkOwed } from './owed';
+import { completeOne, getOf, kept, readsOf } from './reads';
+import type { Endpoint } from './reads';
+import { createOne, deleteOf } from './writes';
 import { accountRead } from './request';
 
 const Source = z.object({
@@ -37,7 +43,7 @@ interface Paid extends z.infer<typeof Source> {
   readonly status: 'posted';
 }
 
-const reads = readsOf({
+const PAYMENTS: Endpoint<z.infer<typeof Source>, Paid> = {
   path: 'bill_payments/bill_payments',
   names: ['bill_payments', 'bill_payment'],
   type: 'bill_payment',
@@ -46,7 +52,8 @@ const reads = readsOf({
     statusOf(source.vis_state) === undefined
       ? LEFT_OUT
       : { ...source, status: 'posted' },
-});
+};
+const reads = readsOf(PAYMENTS);
 
 // The id of the vendor of each bill, by the id of the bill.
 const Vendors = z
@@ -130,6 +137,27 @@ async function unified(
     : vendors;
 }
 
+async function unifiedOne(
+  ctx: CallContext,
+  paid: Paid,
+): Promise<Result<BillPayment>> {
+  const items = await unified(ctx, [paid]);
+  if (!items.ok) {
+    return items;
+  }
+  const [payment] = items.value;
+  return payment === undefined ? err(createError('not_found')) : ok(payment);
+}
+
+const getBill = getOf(BILLS.endpoint);
+
+// The kinds of FreshBooks are ways to pay, which the unified payment does not have.
+const KIND = 'Other';
+const NO_BILL = {
+  path: 'allocations',
+  message: 'This connection needs the bill that is paid.',
+};
+
 export const billPayments: HandlerOf<'bill_payment'> = {
   list: async (ctx, query) => {
     const page = await reads.list(ctx, query);
@@ -141,13 +169,37 @@ export const billPayments: HandlerOf<'bill_payment'> = {
   },
   get: async (ctx, id) => {
     const found = await reads.get(ctx, id);
-    const items = found.ok ? await unified(ctx, [found.value]) : found;
-    if (!items.ok) {
-      return items;
-    }
-    const [payment] = items.value;
-    return payment === undefined ? err(createError('not_found')) : ok(payment);
+    return found.ok ? await unifiedOne(ctx, found.value) : found;
   },
+  create: async (ctx, input) => {
+    const [paid] = input.allocations;
+    if (paid === undefined) {
+      return err(createError('unsupported', { issues: [NO_BILL] }));
+    }
+    const { amount, currency, date, memo } = input;
+    const bill = await completeOne(
+      ctx,
+      BILLS,
+      await getBill(ctx, paid.documentId),
+    );
+    const owed = checkOwed(input, bill);
+    if (!owed.ok) {
+      return owed;
+    }
+    const made = await createOne(
+      ctx,
+      PAYMENTS,
+      given({
+        billid: paid.documentId,
+        amount: moneyTo(amount, currency),
+        paid_date: date,
+        payment_type: KIND,
+        note: memo,
+      }),
+    );
+    return made.ok ? await unifiedOne(ctx, made.value) : made;
+  },
+  delete: deleteOf(PAYMENTS),
   listDeleted: deletedOf([
     {
       path: 'bill_payments/bill_payments',

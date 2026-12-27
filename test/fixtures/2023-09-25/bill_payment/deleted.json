@@ -1,0 +1,35 @@
+{
+  "source": "https://www.freshbooks.com/api/active_deleted",
+  "operation": "delete",
+  "id": "60",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "bill_payment": {
+            "id": 60,
+            "billid": 106,
+            "amount": {
+              "amount": "20.00",
+              "code": "USD"
+            },
+            "paid_date": "2026-01-22",
+            "payment_type": "Other",
+            "note": "Transfer 8",
+            "matched_with_expense": false,
+            "vis_state": 1
+          }
+        }
+      }
+    }
+  },
+  "request": {
+    "bill_payment": {
+      "vis_state": 1
+    }
+  }
+}

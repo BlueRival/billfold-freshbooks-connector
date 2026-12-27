@@ -1,0 +1,83 @@
+{
+  "source": "https://www.freshbooks.com/api/vendors",
+  "operation": "create",
+  "input": {
+    "name": "Sample Vendor One",
+    "isCustomer": false,
+    "isVendor": true,
+    "firstName": "Vi",
+    "lastName": "Vendor",
+    "email": "v@example.com",
+    "phone": "555-0101",
+    "website": "example.com",
+    "accountNumber": "A-1",
+    "currency": "USD",
+    "addresses": [
+      {
+        "kind": "billing",
+        "line1": "3 Main St",
+        "city": "Denver",
+        "region": "CO",
+        "postalCode": "80202",
+        "country": "United States"
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "bill_vendor": {
+            "vendorid": 806,
+            "vendor_name": "Sample Vendor One",
+            "account_number": "A-1",
+            "primary_contact_first_name": "Vi",
+            "primary_contact_last_name": "Vendor",
+            "primary_contact_email": "v@example.com",
+            "phone": "555-0101",
+            "street": "3 Main St",
+            "street2": null,
+            "city": "Denver",
+            "province": "CO",
+            "postal_code": "80202",
+            "country": "United States",
+            "website": "example.com",
+            "currency_code": "USD",
+            "is_1099": false,
+            "language": "en",
+            "note": null,
+            "outstanding_balance": [],
+            "overdue_balance": [],
+            "tax_defaults": [],
+            "created_at": "2026-01-05 14:00:00",
+            "updated_at": "2026-01-05 14:00:00",
+            "vis_state": 0
+          }
+        }
+      }
+    }
+  },
+  "request": {
+    "bill_vendor": {
+      "vendor_name": "Sample Vendor One",
+      "primary_contact_first_name": "Vi",
+      "primary_contact_last_name": "Vendor",
+      "primary_contact_email": "v@example.com",
+      "phone": "555-0101",
+      "website": "example.com",
+      "account_number": "A-1",
+      "currency_code": "USD",
+      "street": "3 Main St",
+      "street2": null,
+      "city": "Denver",
+      "province": "CO",
+      "postal_code": "80202",
+      "country": "United States",
+      "language": "en"
+    }
+  }
+}

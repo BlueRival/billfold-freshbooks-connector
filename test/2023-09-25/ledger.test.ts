@@ -26,6 +26,35 @@ const answer = (...transactions: readonly object[]) =>
       },
     }),
   );
+/** A journal entry with one line on the account a1. */
+const entry = (id: string, changes: object = {}) => ({
+  id,
+  userEnteredDate: { year: 2026, month: 1, day: 10 },
+  journalEntryNumber: 'J-1',
+  description: 'Paper',
+  details: [
+    { id: 'd1', accountId: 'a1', amount: usd('10.00'), type: 'TYPE_DEBIT' },
+  ],
+  ...changes,
+});
+const entries = (...all: readonly object[]) =>
+  reply(
+    JSON.stringify({
+      manualJournalEntries: all,
+      page: { number: 1, pages: 1 },
+    }),
+  );
+const OTHERS = [
+  entry('e1', { description: 'Ink' }),
+  entry('e2', { userEnteredDate: { year: 2026, month: 1, day: 11 } }),
+  entry('e3', {
+    details: [
+      { id: 'd1', accountId: 'a1', amount: usd('9.00'), type: 'TYPE_DEBIT' },
+    ],
+  }),
+];
+const ADJUSTMENT = { ...POSTING, entity_type: 'adjustment', billid: null };
+
 const YEAR = { from: '2026-01-01', to: '2026-12-31' };
 
 async function list(
@@ -88,6 +117,7 @@ describe('a ledger line', () => {
   ])('names the record of %j', async (changes, sourceType, sourceId) => {
     const { value } = await list([
       answer({ ...POSTING, billid: null, ...changes }),
+      entries(),
     ]);
     const [line] = typeof value === 'string' ? [] : value.items;
     expect(line?.sourceType).toBe(sourceType);
@@ -127,6 +157,56 @@ describe('a ledger line', () => {
       expect(value).toBe('response_invalid');
     },
   );
+});
+
+describe('a ledger line of a journal entry', () => {
+  it.each([
+    ['the one entry that fits', [entry('e1')], 'e1'],
+    ['no entry of another amount, day or text', OTHERS, undefined],
+    ['no entry where two fit', [entry('e1'), entry('e2')], undefined],
+  ])('names %s', async (_what, all, id) => {
+    const { value } = await list([
+      answer(ADJUSTMENT, POSTING),
+      entries(...all),
+    ]);
+    const [line, other] = typeof value === 'string' ? [] : value.items;
+    expect(line?.sourceId).toBe(id);
+    expect(other?.sourceId).toBe('105');
+  });
+
+  it('names an entry without a memo by its number', async () => {
+    const { value } = await list([
+      answer({ ...ADJUSTMENT, description: '', reference: 'J-1' }),
+      entries(entry('e1', { description: '' })),
+    ]);
+    expect(value).toMatchObject({ items: [{ sourceId: 'e1' }] });
+  });
+
+  it('names none, without a call, when the connection may not read entries', async () => {
+    const { http, sent } = mockHttp([answer(ADJUSTMENT)]);
+    const ctx = callContext(http);
+    const found = await ledger.list(
+      {
+        ...ctx,
+        credentials: { ...ctx.credentials, scopes: ['user:reports:read'] },
+      },
+      LedgerQuery.parse(YEAR),
+    );
+    const [line] = found.ok ? found.value.items : [];
+    expect(line?.sourceType).toBe('journal_entry');
+    expect(line).not.toHaveProperty('sourceId');
+    expect(sent).toHaveLength(1);
+  });
+
+  it('fails when an entry cannot be read', async () => {
+    const wrong = { userEnteredDate: { year: 2026, month: 13, day: 1 } };
+    for (const [answered, code] of [
+      [reply({}, 500), 'unavailable'],
+      [entries(entry('e1', wrong)), 'response_invalid'],
+    ] as const) {
+      expect((await list([answer(ADJUSTMENT), answered])).value).toBe(code);
+    }
+  });
 });
 
 describe('the list of ledger lines', () => {

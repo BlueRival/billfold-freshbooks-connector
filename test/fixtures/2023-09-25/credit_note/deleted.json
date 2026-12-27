@@ -1,0 +1,120 @@
+{
+  "source": "https://www.freshbooks.com/api/credits",
+  "operation": "delete",
+  "id": "73",
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "credit_note": {
+              "id": 73,
+              "creditid": 73,
+              "clientid": 806,
+              "credit_type": "goodwill",
+              "credit_number": "C-73",
+              "create_date": "2026-01-14",
+              "currency_code": "USD",
+              "amount": {
+                "amount": "21.00",
+                "code": "USD"
+              },
+              "paid": {
+                "amount": "21.00",
+                "code": "USD"
+              },
+              "payment_status": "paid",
+              "notes": "Sorry",
+              "vis_state": 0,
+              "lines": [
+                {
+                  "taskno": 1,
+                  "creditid": 73,
+                  "name": "",
+                  "description": "For the delay",
+                  "qty": "2",
+                  "unit_cost": {
+                    "amount": "10.00",
+                    "code": "USD"
+                  },
+                  "amount": {
+                    "amount": "20.00",
+                    "code": "USD"
+                  },
+                  "taxName1": "GST",
+                  "taxAmount1": "5",
+                  "taxName2": null,
+                  "taxAmount2": "0",
+                  "compounded_tax": false
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "credit_note": {
+            "id": 73,
+            "creditid": 73,
+            "clientid": 806,
+            "credit_type": "goodwill",
+            "credit_number": "C-73",
+            "create_date": "2026-01-14",
+            "currency_code": "USD",
+            "amount": {
+              "amount": "21.00",
+              "code": "USD"
+            },
+            "paid": {
+              "amount": "21.00",
+              "code": "USD"
+            },
+            "payment_status": "paid",
+            "notes": "Sorry",
+            "vis_state": 1,
+            "lines": [
+              {
+                "taskno": 1,
+                "creditid": 73,
+                "name": "",
+                "description": "For the delay",
+                "qty": "2",
+                "unit_cost": {
+                  "amount": "10.00",
+                  "code": "USD"
+                },
+                "amount": {
+                  "amount": "20.00",
+                  "code": "USD"
+                },
+                "taxName1": "GST",
+                "taxAmount1": "5",
+                "taxName2": null,
+                "taxAmount2": "0",
+                "compounded_tax": false
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "request": {
+    "credit_note": {
+      "vis_state": 1
+    }
+  }
+}

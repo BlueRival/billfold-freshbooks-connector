@@ -10,6 +10,7 @@ import { DeletedRecord } from '@billfold/server';
 import { ok } from '@billfold/server/connector';
 import type { ObjectHandler } from '@billfold/server/connector';
 import { z } from 'zod';
+import { LEFT_OUT } from './map/common';
 import type { Mapped } from './map/common';
 import { NewYorkTime, UtcTime } from './map/times';
 import { mapped, partOf, walk } from './reads';
@@ -24,39 +25,48 @@ type Address = Pick<Endpoint<never, never>, 'path' | 'names' | 'type'> & {
   readonly searches?: boolean;
   /** The unified id, when it is not the number alone. */
   readonly idOf?: (id: number) => string;
+  /** The types of the credits that are listed, where the address lists credits. */
+  readonly creditTypes?: readonly string[];
+  readonly listQuery?: Readonly<Record<string, string>>;
 };
 
 const Gone = z
   .object({
     id: z.int().optional(),
     vendorid: z.int().optional(),
+    credit_type: z.string().optional(),
     updated: NewYorkTime.nullish(),
     updated_at: UtcTime.nullish(),
   })
-  .transform(({ id, vendorid, updated, updated_at: changed }) => ({
+  .transform(({ id, vendorid, updated, updated_at: changed, ...credit }) => ({
     id: vendorid ?? id,
     at: updated ?? changed,
+    creditType: credit.credit_type,
   }));
 
 type Gone = Readonly<z.infer<typeof Gone>>;
 
 const goneOf =
-  (idOf: (id: number) => string) =>
-  ({ id, at }: Gone): Mapped<DeletedRecord> =>
-    id === undefined
+  ({ idOf = String, creditTypes }: Address) =>
+  ({ id, at, creditType }: Gone): Mapped<DeletedRecord> => {
+    if (creditTypes?.includes(creditType ?? '') === false) {
+      return LEFT_OUT;
+    }
+    return id === undefined
       ? undefined
       : DeletedRecord.parse({
           id: idOf(id),
           ...(typeof at === 'string' ? { deletedAt: at } : {}),
         });
+  };
 
-const partFor = ({ idOf = String, ...address }: Address) =>
+const partFor = (address: Address) =>
   partOf(
     {
       ...address,
-      listQuery: { 'search[vis_state]': '1' },
+      listQuery: { ...address.listQuery, 'search[vis_state]': '1' },
       schema: Gone,
-      map: goneOf(idOf),
+      map: goneOf(address),
     },
     ({ deletedAt }) => deletedAt,
   );

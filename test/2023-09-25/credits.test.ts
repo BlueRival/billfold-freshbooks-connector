@@ -3,7 +3,7 @@ import type { JsonValue } from '@billfold/server/connector';
 import { describe, expect, it } from 'vitest';
 import { creditNotes } from '../../src/2023-09-25/credit-note';
 import { payments } from '../../src/2023-09-25/payment';
-import { callContext, mockHttp, reply } from '../mock';
+import { TAXES, callContext, mockHttp, reply } from '../mock';
 
 const money = (amount: string, code = 'USD') => ({ amount, code });
 const LINE = {
@@ -14,6 +14,7 @@ const LINE = {
   unit_cost: money('20.00'),
   amount: money('20.00'),
   taxName1: 'GST',
+  taxAmount1: '5',
   taxName2: null,
 };
 const CREDIT = {
@@ -43,10 +44,16 @@ const uses = (...records: readonly JsonValue[]) => page('payments', records);
 const single = (record: JsonValue) =>
   reply(JSON.stringify({ response: { result: { credit_note: record } } }));
 
+// The credits are followed by what they were used for, the times and the taxes.
+const REST = [
+  page('payments', [{ creditid: 1, updated: '2026-01-12 09:30:00' }]),
+  TAXES,
+];
+
 type Replies = Parameters<typeof mockHttp>[0];
 
 async function notes(...replies: Replies) {
-  const { http, sent } = mockHttp(replies);
+  const { http, sent } = mockHttp([...replies, ...REST]);
   const found = await creditNotes.list?.(callContext(http), {});
   return {
     sent,
@@ -55,7 +62,7 @@ async function notes(...replies: Replies) {
 }
 
 async function get(id: string, ...replies: Replies) {
-  const { http, sent } = mockHttp(replies);
+  const { http, sent } = mockHttp([...replies, ...REST]);
   const ctx = callContext(http);
   const remote = RemoteId.parse(id);
   const found = await (id.startsWith('credit:')
@@ -84,6 +91,7 @@ describe('a credit note', () => {
             quantity: '1',
             unitPrice: '20.00',
             amount: 2000,
+            taxRateId: '21',
             tracking: [],
           },
         ],
@@ -91,6 +99,7 @@ describe('a credit note', () => {
         taxTotal: 100,
         total: 2100,
         balance: 1600,
+        updatedAt: '2026-01-12T14:30:00.000Z',
         allocations: [{ documentId: '31', amount: 500, date: '2026-01-20' }],
       },
     ]);
@@ -156,6 +165,12 @@ describe('a credit note', () => {
   it.each([
     ['the credits', [reply({}, 500)], 'unavailable'],
     ['the uses', [credits(CREDIT), reply({}, 500)], 'unavailable'],
+    ['the times', [credits(CREDIT), uses(), reply({}, 500)], 'unavailable'],
+    [
+      'the taxes',
+      [credits(CREDIT), uses(), page('payments', []), reply({}, 500)],
+      'unavailable',
+    ],
     [
       'the amount of a credit',
       [credits({ ...CREDIT, amount: money('1.005') })],
@@ -183,6 +198,8 @@ describe('one credit', () => {
     expect(sent.slice(1).map(({ query }) => query)).toMatchObject([
       { 'search[clientid]': '806' },
       { 'search[clientid]': '806', 'search[from_credit]': 'true' },
+      { 'search[clientid]': '806', 'search[payment_or_credit]': 'credit' },
+      {},
     ]);
   });
 
@@ -201,6 +218,7 @@ describe('one credit', () => {
       memo: 'Thanks',
       allocations: [{ documentType: 'invoice', documentId: '31', amount: 500 }],
       unallocated: 1600,
+      updatedAt: '2026-01-12T14:30:00.000Z',
     });
   });
 
@@ -211,7 +229,11 @@ describe('one credit', () => {
       'not_found',
     ],
     ['is deleted', [single({ ...CREDIT, vis_state: 1 })], 'not_found'],
-    ['cannot be read with the others', [single(CREDIT)], 'unavailable'],
+    [
+      'cannot be read with the others',
+      [single(CREDIT), reply({}, 500)],
+      'unavailable',
+    ],
     [
       'has an amount that does not fit',
       [

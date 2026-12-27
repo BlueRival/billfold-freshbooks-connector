@@ -1,0 +1,99 @@
+{
+  "source": "https://www.freshbooks.com/api/active_deleted",
+  "operation": "delete",
+  "id": "106",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "bill": {
+            "id": 106,
+            "vendor": {
+              "vendorid": 806,
+              "vendor_name": "Sample Vendor One",
+              "vis_state": 0
+            },
+            "bill_number": "B-2",
+            "issue_date": "2026-01-10",
+            "due_date": "2026-02-09",
+            "due_offset_days": 30,
+            "currency_code": "USD",
+            "language": "en",
+            "status": "unpaid",
+            "amount": {
+              "amount": "30.00",
+              "code": "USD"
+            },
+            "tax_amount": {
+              "amount": "1.50",
+              "code": "USD"
+            },
+            "total_amount": {
+              "amount": "31.50",
+              "code": "USD"
+            },
+            "paid": {
+              "amount": "0.00",
+              "code": "USD"
+            },
+            "outstanding": {
+              "amount": "31.50",
+              "code": "USD"
+            },
+            "bill_payments": [],
+            "attachment": null,
+            "overall_category": "Office Supplies",
+            "overall_description": "Paper",
+            "lines": [
+              {
+                "id": 1,
+                "list_index": 1,
+                "description": "Paper",
+                "quantity": "3",
+                "unit_cost": {
+                  "amount": "10.00",
+                  "code": "USD"
+                },
+                "amount": {
+                  "amount": "30.00",
+                  "code": "USD"
+                },
+                "total_amount": {
+                  "amount": "31.50",
+                  "code": "USD"
+                },
+                "category": {
+                  "id": 12,
+                  "categoryid": 12,
+                  "category": "Office Supplies",
+                  "account_uuid": null,
+                  "parentid": 11,
+                  "is_cogs": false,
+                  "vis_state": 0
+                },
+                "tax_name1": "GST",
+                "tax_percent1": "5",
+                "tax_amount1": "1.50",
+                "tax_name2": null,
+                "tax_percent2": null,
+                "tax_amount2": null
+              }
+            ],
+            "created_at": "2026-01-10 14:00:00",
+            "updated_at": "2026-01-20 14:00:00",
+            "vis_state": 1
+          }
+        }
+      }
+    }
+  },
+  "request": {
+    "bill": {
+      "vis_state": 1
+    }
+  }
+}

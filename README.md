@@ -4,7 +4,9 @@ The FreshBooks connector of [Billfold](https://bluerival.com/oss/billfold), whic
 accounting systems.
 
 **It is in work, and it is not on npm yet.** It signs in, and reads the company, the chart of accounts, the items, the tax
-rates, the contacts, the invoices and bills with the payments on them, the journal entries, the ledger lines and the reports made from them. The aged payables follow. The work is tracked in
+rates, the contacts, the invoices, credit notes and bills with the payments on them, the journal entries, the ledger lines
+and the reports made from them. It writes contacts, items, invoices, credit notes, bills, payments and journal entries.
+The aged payables follow. The work is tracked in
 [BlueRival/billfold#23](https://github.com/BlueRival/billfold/issues/23).
 
 ## Register an app at FreshBooks
@@ -24,16 +26,27 @@ rates, the contacts, the invoices and bills with the payments on them, the journ
 
 ## Known gaps
 
-- Nothing is written yet.
-- A list cannot ask for what changed since a time, and records carry no times.
+- Accounts and tax rates are read and not written.
+- FreshBooks works out every amount itself: the quantity of a line times its price, and the tax on top. A line whose
+  amount is another one is refused before anything is sent, and the tax amount of a line cannot be written. The amounts
+  of an invoice or a bill never hold the tax.
+- A tax rate is named on a line by its name and percent. A line with two taxes, or with a percent that has changed since,
+  is read without its tax rate.
+- FreshBooks takes no key that keeps a create from being done twice, so the connector never sends one again by itself.
+- FreshBooks cuts a text that is too long without saying so. The connector lists the limits, and a longer text is refused.
+- A bill, a credit note and a journal entry are in the books at once: they have no draft. A journal entry cannot be
+  deleted.
+- A payment is for one invoice, or for none, which makes it a prepayment. It cannot be changed. A payment of a bill is for
+  one bill. A payment of more than is owed is refused, where FreshBooks would make a credit without saying so.
+- Which invoice a credit is used on is read and not written.
 - An item with two taxes is read without its tax rate.
-- An invoice line is read without its item, its account and its tax rate: FreshBooks gives a tax by name and percent
-  only. FreshBooks does not say
-  whether the total of an invoice holds its surcharge, so the taxes of its lines decide it.
+- An invoice line is read without its item and its account. FreshBooks does not say whether the total of an invoice holds its surcharge, so the taxes of its lines decide it.
 - Contacts are the clients and the vendors, each as a contact of its own. They are offered only when the user granted both
   `clients` and `bill_vendors`.
-- A bill line is read without its account and its tax rate: FreshBooks gives a category of expenses, and no ledger
-  account for it.
+- A bill line names a category of expenses. The connector takes the expense account of the same name for its account, and
+  refuses an account that is no such category, for example the one for the sales taxes paid.
+- A ledger line of a journal entry names the entry by its day, text, account and amount. Where two entries are the same in
+  all of these, the line names none.
 - The ledger lines and the reports are in the home currency and hold no document in another currency. FreshBooks keeps the
   books of each currency apart, gives no exchange rate, and leaves them out of its own reports in the same way.
 - The trial balance, the balance sheet, the profit and loss and the general ledger are on the accrual basis. The profit
@@ -45,6 +58,7 @@ rates, the contacts, the invoices and bills with the payments on them, the journ
   first, so what is left of all credits of a client adds up to what FreshBooks shows.
 - A prepayment and an overpayment are payments, with an id that starts with `credit:`, and what is not used yet is
   unallocated. A payment made from a credit is an allocation of that credit, not a payment.
+- A payment does not say which account the money went into.
 - The aged receivables are refused while an invoice or a credit in another currency is open, since FreshBooks gives no
   exchange rate.
 - An account whose category the connector does not know gets the general type of its part of the books.

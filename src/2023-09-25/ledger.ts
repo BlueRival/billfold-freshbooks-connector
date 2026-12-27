@@ -7,14 +7,23 @@
 // - FreshBooks keeps the books of each currency apart and converts nothing. The report is in the home
 //   currency when none is asked for, and holds no line of a document in another currency.
 // - A line names its record by the first id of invoiceid, creditid and so on. A payment also names
-//   its invoice. A journal entry (`adjustment`) and a tax of a bill name no more than that.
+//   its invoice. A line of a journal entry (`adjustment`) has only the texts of the entry, so the entry is
+//   found by its day, text, account and amount. Where two entries fit, or the
+//   connection may not read them, the line names none. A tax of a
+//   bill names no record.
 // - A line has no id. One is made from its record, account, date, side and amount, and a count tells
 //   equal lines apart. The order of the lines changes between two answers, so they are sorted first.
 // - A credit is a credit note, or a payment when it is a prepayment or an overpayment. Only the
 //   reference tells which: "Credit Note C-1", "Prepayment Credit C-3".
 // - A line names no client or vendor.
 
-import { CurrencyCode, LedgerLine, LocalDate } from '@billfold/server';
+import {
+  CurrencyCode,
+  LedgerLine,
+  LocalDate,
+  RemoteId,
+} from '@billfold/server';
+import type { JournalEntry } from '@billfold/server';
 import type { LedgerQuery, LedgerSource } from '@billfold/server';
 import {
   createError,
@@ -23,12 +32,18 @@ import {
   err,
   ok,
 } from '@billfold/server/connector';
-import type { LedgerHandler, Result } from '@billfold/server/connector';
+import type {
+  CallContext,
+  LedgerHandler,
+  Result,
+} from '@billfold/server/connector';
 import { z } from 'zod';
 import { creditId } from './credits';
+import { allEntries } from './journal';
 import { present } from './map/common';
 import { Money, minorIn } from './map/money';
 import type { Minor } from './map/money';
+import { canRead } from '../scopes';
 import { ledgerJson } from './request';
 
 const Id = z.int().nullish();
@@ -234,6 +249,77 @@ const chosen = (
 ): readonly LedgerLine[] =>
   lines.filter(({ accountId }) => accountIds?.includes(accountId) ?? true);
 
+/** What a line of the ledger and the line of a journal entry have in common. */
+const entryKey = (
+  { date, currency }: Pick<LedgerLine, 'date' | 'currency'>,
+  line: Pick<LedgerLine, 'accountId' | 'side' | 'amount'>,
+  text: string | undefined,
+): string =>
+  [date, currency, line.accountId, line.side, line.amount, text].join('|');
+
+/** The entries that a line can be of, by what both have in common. */
+function entriesByKey(
+  entries: readonly JournalEntry[],
+): ReadonlyMap<string, ReadonlySet<string>> {
+  const ids = new Map<string, Set<string>>();
+  for (const entry of entries) {
+    const text = entry.memo ?? entry.number;
+    for (const line of entry.lines) {
+      const key = entryKey(entry, line, text);
+      ids.set(key, (ids.get(key) ?? new Set()).add(entry.id));
+    }
+  }
+  return ids;
+}
+
+const isEntry = ({ sourceType }: LedgerLine): boolean =>
+  sourceType === 'journal_entry';
+
+/** The lines, with the id of its journal entry on each line that only one entry fits. */
+async function withEntries(
+  ctx: CallContext,
+  lines: readonly LedgerLine[],
+): Promise<Result<readonly LedgerLine[]>> {
+  const { scopes } = ctx.credentials;
+  if (!lines.some(isEntry) || !canRead(scopes, 'journal_entries')) {
+    return ok(lines);
+  }
+  const entries = await allEntries(ctx);
+  if (!entries.ok) {
+    return entries;
+  }
+  const ids = entriesByKey(entries.value);
+  return ok(
+    lines.map(line => {
+      const own = isEntry(line)
+        ? ids.get(entryKey(line, line, line.description))
+        : undefined;
+      const [id, ...others] = own ?? [];
+      return id === undefined || others.length > 0
+        ? line
+        : { ...line, sourceId: RemoteId.parse(id) };
+    }),
+  );
+}
+
+/** The lines of a window of days, in the accounts that were asked for. */
+async function readWindow(
+  ctx: CallContext,
+  query: LedgerQuery,
+): Promise<Result<readonly LedgerLine[]>> {
+  const found = await ledgerJson(ctx, Lines, {
+    path: 'reports/general_ledger',
+    operation: 'ledger_line.list',
+    query: { locale: 'en', start_date: query.from, end_date: query.to },
+  });
+  if (!found.ok) {
+    return found;
+  }
+  return found.value === undefined
+    ? err(createError('response_invalid'))
+    : await withEntries(ctx, chosen(found.value, query));
+}
+
 export const ledger: LedgerHandler = {
   list: async (ctx, query) => {
     const from = startOf(query);
@@ -242,26 +328,21 @@ export const ledger: LedgerHandler = {
     }
     const next = after(from.value);
     const isLast = next > query.to;
-    const found = await ledgerJson(ctx, Lines, {
-      path: 'reports/general_ledger',
-      operation: 'ledger_line.list',
-      query: {
-        locale: 'en',
-        start_date: from.value,
-        end_date: isLast ? query.to : dayBefore(next),
-      },
+    const items = await readWindow(ctx, {
+      ...query,
+      from: from.value,
+      to: isLast ? query.to : dayBefore(next),
     });
-    if (!found.ok) {
-      return found;
+    if (!items.ok) {
+      return items;
     }
-    if (found.value === undefined) {
-      return err(createError('response_invalid'));
-    }
-    const items = chosen(found.value, query);
     return ok(
       isLast
-        ? { items }
-        : { items, nextCursor: encodeCursor({ v: 1, from: next }) },
+        ? { items: items.value }
+        : {
+            items: items.value,
+            nextCursor: encodeCursor({ v: 1, from: next }),
+          },
     );
   },
 };

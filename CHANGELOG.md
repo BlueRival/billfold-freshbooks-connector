@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.25 - 2026-12-27
+
+- Fixed: the aged reports were refused while a record in another currency was open.
+
 ## 0.0.24 - 2026-12-27
 
 - The trial balance, the profit and loss and the balance sheet can be read on the cash basis.

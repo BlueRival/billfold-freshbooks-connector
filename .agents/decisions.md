@@ -57,6 +57,9 @@
   the payment or the credit by what is paid back (https://support.freshbooks.com/hc/en-us/articles/115011722588 and
   https://support.freshbooks.com/hc/en-us/articles/115011590827, read as a search engine quotes them). So the balances
   are right without a record.
+- Aged reports of past days, decided 2026-12-27 (issue 51): `anyDay` is true for both. Each payment and each use of a
+  credit has a day, and there are no refunds and no vendor credits. Money paid back lowers the payment itself, so a day
+  before that shows the lower amount too. Core checks each balance and refuses the report when one does not add up.
 - Invoices with taxes, checked with eight of them: a line has up to two taxes, a compounded one is also on the first, the
   tax is rounded once for each tax of the invoice, and a discount comes off before tax.
 - A surcharge cannot be written by an app (`errno` 1038), so none was seen. An invoice that has one is not refused, since

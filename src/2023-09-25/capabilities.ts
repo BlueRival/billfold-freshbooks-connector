@@ -280,7 +280,7 @@ export const PAYMENT = {
   ...WEBHOOKS,
   fields: {
     ...paymentFields('invoice'),
-    ...readOnly(['updatedAt', 'reference'], []),
+    ...readOnly(['updatedAt', 'reference', 'allocations.date'], []),
   },
 };
 
@@ -288,7 +288,7 @@ export const BILL_PAYMENT = {
   ...READS,
   fields: {
     ...paymentFields('bill'),
-    ...readOnly([], ['updatedAt', 'reference']),
+    ...readOnly([], ['updatedAt', 'reference', 'allocations.date']),
     allocations: { ...NEW, maxItems: 1 },
   },
 };

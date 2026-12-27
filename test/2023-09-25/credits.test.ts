@@ -216,7 +216,14 @@ describe('one credit', () => {
       amount: 2100,
       reference: 'C-1',
       memo: 'Thanks',
-      allocations: [{ documentType: 'invoice', documentId: '31', amount: 500 }],
+      allocations: [
+        {
+          documentType: 'invoice',
+          documentId: '31',
+          amount: 500,
+          date: '2026-01-20',
+        },
+      ],
       unallocated: 1600,
       updatedAt: '2026-01-12T14:30:00.000Z',
     });

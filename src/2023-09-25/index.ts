@@ -62,8 +62,9 @@ const CAPABILITIES: Adapter['capabilities'] = {
     profit_and_loss: ACCRUAL,
     balance_sheet: ACCRUAL,
     general_ledger: ACCRUAL,
-    aged_receivables: ACCRUAL,
-    aged_payables: ACCRUAL,
+    // The records name every use of a payment and a credit with its day, so past days work too.
+    aged_receivables: { ...ACCRUAL, anyDay: true },
+    aged_payables: { ...ACCRUAL, anyDay: true },
   },
 };
 

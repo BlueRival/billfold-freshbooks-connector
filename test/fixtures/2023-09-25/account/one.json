@@ -1,0 +1,59 @@
+{
+  "source": "https://www.freshbooks.com/api/chart-of-accounts",
+  "operation": "get",
+  "id": "a1000000-0000-4000-8000-000000000003",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "journal_entry_accounts": [
+            {
+              "account_uuid": "a1000000-0000-4000-8000-000000000001",
+              "account_name": "Cash",
+              "account_number": "1000",
+              "account_type": "asset",
+              "account_sub_type": "Cash & Bank",
+              "system_account_name": "Cash",
+              "auto_created": true,
+              "balance": "0.000",
+              "currency_code": "USD",
+              "state": "active",
+              "sub_accounts": [
+                {
+                  "account_uuid": "a1000000-0000-4000-8000-000000000002",
+                  "account_name": "Petty Cash",
+                  "account_number": "1000-1",
+                  "account_type": "asset",
+                  "account_sub_type": "Cash & Bank",
+                  "system_account_name": null,
+                  "auto_created": true,
+                  "balance": "0.000",
+                  "currency_code": null,
+                  "state": "active",
+                  "parent_account_uuid": "a1000000-0000-4000-8000-000000000001"
+                }
+              ]
+            },
+            {
+              "account_uuid": "a1000000-0000-4000-8000-000000000003",
+              "account_name": "Sales",
+              "account_number": "4000",
+              "account_type": "income",
+              "account_sub_type": "Income",
+              "system_account_name": null,
+              "auto_created": true,
+              "balance": "0.000",
+              "currency_code": null,
+              "state": "active",
+              "sub_accounts": []
+            }
+          ]
+        }
+      }
+    }
+  }
+}

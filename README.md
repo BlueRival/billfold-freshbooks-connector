@@ -3,9 +3,31 @@
 The FreshBooks connector of [Billfold](https://bluerival.com/oss/billfold), which puts one interface in front of many online
 accounting systems.
 
-**It is not built yet, and it is not on npm.** The work is tracked in
-[BlueRival/billfold#23](https://github.com/BlueRival/billfold/issues/23). What is known about the API of FreshBooks is in
-`.agents/vendor.md`, and what is decided is in `.agents/decisions.md`.
+**It is in work, and it is not on npm yet.** It signs in, and reads the company, the chart of accounts, the items and the
+tax rates. Contacts, invoices, bills, payments, journal entries and reports follow. The work is tracked in
+[BlueRival/billfold#23](https://github.com/BlueRival/billfold/issues/23).
+
+## Register an app at FreshBooks
+
+1. Sign in to FreshBooks, open the developer page of your account and create an app.
+2. Add your host's sign-in callback URL as a redirect URI.
+3. Add the scopes that the connector asks for: `user:profile:read`, `user:reports:read`, and read, or read and write, for
+   `business`, `billable_items`, `taxes` and `journal_entries`.
+4. Copy the client ID and the client secret.
+
+## Settings
+
+| Key            | What it is                            |
+| -------------- | ------------------------------------- |
+| `clientId`     | The client ID from the app's page.    |
+| `clientSecret` | The client secret from the same page. |
+
+## Known gaps
+
+- Nothing is written yet.
+- A list cannot ask for what changed since a time, and records carry no times.
+- An item with two taxes is read without its tax rate.
+- An account whose category the connector does not know gets the general type of its part of the books.
 
 Billfold is not affiliated with or endorsed by FreshBooks.
 

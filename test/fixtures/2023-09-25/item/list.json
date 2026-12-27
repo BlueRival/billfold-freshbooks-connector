@@ -1,0 +1,59 @@
+{
+  "source": "https://www.freshbooks.com/api/items",
+  "operation": "list",
+  "complete": true,
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "items": [
+            {
+              "id": 11,
+              "itemid": 11,
+              "accounting_systemid": "ACCT1",
+              "updated": "2026-01-02 09:30:00",
+              "name": "Oak shelf",
+              "description": "A shelf of solid oak.",
+              "qty": "1",
+              "sku": "OAK-1",
+              "inventory": "12",
+              "unit_cost": {
+                "amount": "45.50",
+                "code": "USD"
+              },
+              "tax1": 21,
+              "tax2": 0,
+              "vis_state": 0
+            },
+            {
+              "id": 12,
+              "itemid": 12,
+              "accounting_systemid": "ACCT1",
+              "updated": "2026-01-02 09:30:00",
+              "name": "Assembly",
+              "description": "",
+              "qty": "1",
+              "sku": null,
+              "inventory": null,
+              "unit_cost": {
+                "amount": "45.50",
+                "code": "USD"
+              },
+              "tax1": 0,
+              "tax2": 0,
+              "vis_state": 0
+            }
+          ],
+          "page": 1,
+          "pages": 1,
+          "per_page": 100,
+          "total": 2
+        }
+      }
+    }
+  }
+}

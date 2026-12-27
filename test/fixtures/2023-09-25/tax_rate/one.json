@@ -1,0 +1,27 @@
+{
+  "source": "https://www.freshbooks.com/api/taxes",
+  "operation": "get",
+  "id": "21",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "tax": {
+            "id": 21,
+            "taxid": 21,
+            "accounting_systemid": "ACCT1",
+            "updated": "2026-01-02 09:30:00",
+            "name": "State tax",
+            "number": null,
+            "amount": "8.25",
+            "compound": false
+          }
+        }
+      }
+    }
+  }
+}

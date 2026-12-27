@@ -1,0 +1,17 @@
+{
+  "source": "https://www.freshbooks.com/api/authentication",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "access_token": "access-2",
+      "token_type": "Bearer",
+      "expires_in": 43199,
+      "refresh_token": "refresh-2",
+      "scope": "user:profile:read user:reports:read",
+      "created_at": 1767225600
+    }
+  }
+}

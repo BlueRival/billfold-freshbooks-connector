@@ -35,14 +35,16 @@ The tests need no network and no FreshBooks account.
 ## Live tests
 
 `npm run test:live -- test/live/client.test.ts` runs the client suite of core against a company at FreshBooks. It makes
-records and leaves some behind, so use a test company that holds nothing else. It needs these variables:
+records and leaves some behind, so use a test company that holds nothing else. First run `npm run sign-in`, which signs you
+in to FreshBooks and writes the credentials file. Both need these variables:
 
 | Variable                      | What it is                                                                                   |
 | ----------------------------- | -------------------------------------------------------------------------------------------- |
 | `FRESHBOOKS_CLIENT_ID`        | The client ID of your app.                                                                   |
 | `FRESHBOOKS_CLIENT_SECRET`    | Its client secret.                                                                           |
-| `FRESHBOOKS_TENANT_ID`        | The account id of the test company.                                                          |
-| `FRESHBOOKS_CREDENTIALS_FILE` | A file with the saved credentials of a sign-in. Each refresh writes it again.                |
+| `FRESHBOOKS_TENANT_ID`        | The account id of the test company. `npm run sign-in` prints it, and does not need it.       |
+| `FRESHBOOKS_CREDENTIALS_FILE` | The file for the saved credentials of a sign-in. Each refresh writes it again.               |
+| `FRESHBOOKS_REDIRECT_URI`     | Only for `npm run sign-in`: a redirect URI of your app.                                      |
 | `FRESHBOOKS_RECORD_TO`        | Optional: a file to append each request and answer to. It can hold data of the company.      |
 | `FRESHBOOKS_LOAD_DATA`        | Optional: `yes` lets `test/live/load-data.test.ts` load the test data. It does nothing else. |
 

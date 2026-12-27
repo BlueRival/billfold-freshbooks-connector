@@ -1,5 +1,10 @@
 # Change log
 
+## 0.0.21 - 2026-12-27
+
+- Added: `connection.webhooks` turns the webhooks of a company on and off.
+- Needs `@billfold/server` 0.0.85 or newer.
+
 ## 0.0.20 - 2026-12-27
 
 - `capabilities().absent` says that FreshBooks has no refunds.

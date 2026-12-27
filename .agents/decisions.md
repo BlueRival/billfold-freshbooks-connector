@@ -138,8 +138,11 @@
   core compares (`isTextSigned`, BlueRival/billfold#319).
 - A `credit_note` can be a prepayment, which is a payment here, and a `payment` can be the use of a credit. So each says
   that both types changed.
-- An address is registered and confirmed through the API. Billfold has no operation for that yet
-  (BlueRival/billfold#320).
+- An address is registered and confirmed through the API, once for each kind of record (`webhookSetup`,
+  BlueRival/billfold#320). Settled in the test company on 2026-12-27: the same kind and address again answers 422, a wrong
+  verifier 422, a registration that is not there 404, and a delete 204. These answers hold `errno` and `message` with
+  nothing around them. A resend answers 200. So the registrations are read before one is made.
+- The code for `confirm` is the id of the registration and the verifier. The verifier is also the secret.
 - Real ones were read on 2026-12-26 in the test company: 14 webhooks, at least one of each of the 8 kinds, within seconds of
   the change. Each signature was right, and another key was refused. The page does not name `invoice.markAsSent`, which
   came too, so the connector looks only at the part before the dot.

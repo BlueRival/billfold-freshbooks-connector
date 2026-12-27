@@ -66,27 +66,14 @@ if (started.ok) {
 ## Webhooks
 
 FreshBooks sends webhooks for contacts, items, tax rates, invoices, credit notes, payments and bills, and none for bill
-payments, journal entries and accounts. It has no page to turn them on, so your host does it through the API of FreshBooks,
-for each company and each kind of record:
+payments, journal entries and accounts. It has no page to turn them on, so the connection does it, for each company:
 
-1. Send a POST to `https://api.freshbooks.com/events/account/<company id>/events/callbacks` with the access token of the
-   connection, the kind of record and the address of your host:
+1. Call `connection.webhooks.turnOn({ address })` with an https address of your host, best one for each company.
+2. FreshBooks sends several requests to that address, one for each kind of record. Give each one to `readWebhook`, with the
+   secrets that you have stored for the address, or `[]` as long as there are none. Such a request gives `confirm`.
+3. Pass its code to `connection.webhooks.confirm({ code })`, and add the secret that it gives to the ones of the address.
 
-   ```json
-   { "callback": { "event": "invoice", "uri": "https://example.com/webhooks" } }
-   ```
-
-2. FreshBooks sends a form to that address with a `verifier` and an `object_id`. Do not give this one to `readWebhook`. Store
-   the verifier.
-3. Send a PUT to the same address of the API with `/<object_id>` after it:
-
-   ```json
-   { "callback": { "verifier": "<verifier>" } }
-   ```
-
-Webhooks start after that. Give each one to `readWebhook` with the stored verifier as `secret`. Each registration has a
-verifier of its own, so give each an address of its own, for example with the kind of record in the path. The kinds are
-`client`, `bill_vendor`, `item`, `tax`, `invoice`, `credit_note`, `payment` and `bill`.
+Webhooks start after that. `connection.webhooks.turnOff({ address })` stops them.
 
 ## Known gaps
 

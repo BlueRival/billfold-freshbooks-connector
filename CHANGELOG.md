@@ -1,5 +1,10 @@
 # Change log
 
+## 0.0.23 - 2026-12-27
+
+- The aged receivables and payables can be made for a past day.
+- An allocation of a prepayment or an overpayment has the day it was used.
+
 ## 0.0.22 - 2026-12-27
 
 - Added: create, change and delete tax rates.

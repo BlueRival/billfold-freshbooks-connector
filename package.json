@@ -1,6 +1,6 @@
 {
   "name": "@billfold/freshbooks",
-  "version": "0.0.22",
+  "version": "0.0.23",
   "description": "FreshBooks connector for Billfold.",
   "keywords": [
     "accounting",

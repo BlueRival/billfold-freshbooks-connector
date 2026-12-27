@@ -19,6 +19,12 @@ export const present = (fields: object): object =>
     ),
   );
 
+/** The unified id of a client. A client and a vendor can have the same number. */
+export const customerId = (id: number): string => `customer:${String(id)}`;
+
+/** The unified id of a vendor. */
+export const vendorId = (id: number): string => `vendor:${String(id)}`;
+
 const STATUSES: Readonly<Record<number, RecordStatus>> = {
   0: 'active',
   2: 'archived',

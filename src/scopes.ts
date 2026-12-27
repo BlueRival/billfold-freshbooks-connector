@@ -9,6 +9,8 @@ const READ_ONLY = ['user:profile:read', 'user:reports:read'] as const;
 // Each area that can be read and written.
 const AREAS = [
   'business',
+  'clients',
+  'bill_vendors',
   'billable_items',
   'invoices',
   'payments',

@@ -1,0 +1,53 @@
+{
+  "source": "https://www.freshbooks.com/api/vendors",
+  "operation": "list",
+  "input": {
+    "pageSize": 1,
+    "cursor": "eyJjb25uZWN0b3JJZCI6ImZyZXNoYm9va3MiLCJhZGFwdGVySWQiOiIyMDIzLTA5LTI1IiwiY3Vyc29yIjoiZXlKMklqb3hMQ0p3WVhKMElqb3hMQ0p3WVdkbElqb3hmUSJ9"
+  },
+  "cursorFromRequest": true,
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "bill_vendors": [
+            {
+              "vendorid": 806,
+              "vendor_name": "Sample Vendor One",
+              "account_number": "A-1",
+              "primary_contact_first_name": "Vi",
+              "primary_contact_last_name": "Vendor",
+              "primary_contact_email": "v@example.com",
+              "phone": "555-0101",
+              "street": "3 Main St",
+              "street2": null,
+              "city": "Denver",
+              "province": "CO",
+              "postal_code": "80202",
+              "country": "United States",
+              "website": "example.com",
+              "currency_code": "USD",
+              "is_1099": false,
+              "language": "en",
+              "note": null,
+              "outstanding_balance": [],
+              "overdue_balance": [],
+              "tax_defaults": [],
+              "created_at": "2026-01-05 14:00:00",
+              "updated_at": "2026-01-05 14:00:00",
+              "vis_state": 0
+            }
+          ],
+          "page": 1,
+          "pages": 2,
+          "per_page": 1,
+          "total": 2
+        }
+      }
+    }
+  }
+}

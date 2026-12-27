@@ -16,7 +16,7 @@ import { CurrencyCode, Invoice } from '@billfold/server';
 import type { DocumentStatus } from '@billfold/server';
 import type { HandlerOf } from '@billfold/server/connector';
 import { z } from 'zod';
-import { LEFT_OUT, present, statusOf } from './map/common';
+import { LEFT_OUT, customerId, present, statusOf } from './map/common';
 import type { Mapped } from './map/common';
 import { Money, minorIn } from './map/money';
 import type { Minor } from './map/money';
@@ -118,7 +118,7 @@ export function invoiceFrom(source: Source): Mapped<Invoice> {
     present({
       id: String(source.id),
       number: source.invoice_number,
-      contactId: String(source.customerid),
+      contactId: customerId(source.customerid),
       status: stateOf(source, balance),
       issueDate: source.create_date,
       dueDate: source.due_date,

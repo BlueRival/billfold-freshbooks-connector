@@ -43,17 +43,19 @@ export interface Endpoint<V, R> {
   readonly map: (record: V) => Mapped<R>;
 }
 
-const Cursor = z.strictObject({ v: z.literal(1), page: z.int().min(1) });
+/** Where a list goes on: the address, by its place in the list, and the page of it. */
+const Cursor = z.strictObject({
+  v: z.literal(1),
+  part: z.int().min(0),
+  page: z.int().min(1),
+});
+type Cursor = z.infer<typeof Cursor>;
+
+const START: Cursor = { v: 1, part: 0, page: 1 };
 const MOST = 100;
 
-/** The page a cursor names, the first without one. */
-function pageOf(cursor: string | undefined): Result<number> {
-  if (cursor === undefined) {
-    return ok(1);
-  }
-  const decoded = decodeCursor(cursor, Cursor);
-  return decoded.ok ? ok(decoded.value.page) : decoded;
-}
+const cursorOf = (cursor: string | undefined): Result<Cursor> =>
+  cursor === undefined ? ok(START) : decodeCursor(cursor, Cursor);
 
 /** The records the caller asked for, or nothing when one of them could not be mapped. */
 export function kept<R extends Kept>(
@@ -113,62 +115,90 @@ const one = <V, R>({ names: [, name], schema, map }: Endpoint<V, R>) =>
 
 type Reads<R> = Required<Pick<ObjectHandler<R, never, never>, 'list' | 'get'>>;
 
+/** One address of a list: how to ask for a page of it, and how to read the answer. */
+interface Part<R> {
+  readonly request: (
+    ctx: CallContext,
+    page: number,
+    size: number | undefined,
+  ) => HttpRequest;
+  readonly schema: z.ZodType<{
+    readonly more: boolean;
+    readonly records: readonly Mapped<R>[];
+  }>;
+}
+
 // The ids of accounting records are whole numbers.
 const ID = /^[1-9][0-9]*$/;
 
-const pageRequest = <V, R>(
-  ctx: CallContext,
-  { path, type, query, listQuery }: Endpoint<V, R>,
-  [page, size = MOST]: readonly [number, number | undefined],
-): HttpRequest =>
-  accountRead(ctx, {
-    path,
-    operation: `${type}.list`,
-    query: {
-      ...query,
-      ...listQuery,
-      page: String(page),
-      per_page: String(Math.min(size, MOST)),
-    },
-  });
+/** An address as a part of a list. */
+export const partOf = <V, R>(endpoint: Endpoint<V, R>): Part<R> => ({
+  request: (ctx, page, size = MOST) =>
+    accountRead(ctx, {
+      path: endpoint.path,
+      operation: `${endpoint.type}.list`,
+      query: {
+        ...endpoint.query,
+        ...endpoint.listQuery,
+        page: String(page),
+        per_page: String(Math.min(size, MOST)),
+      },
+    }),
+  schema: listed(endpoint),
+});
 
-async function listPage<V, R extends Kept>(
-  ctx: CallContext,
-  endpoint: Endpoint<V, R>,
-  query: ListQuery,
-): ReturnType<Reads<R>['list']> {
-  const page = pageOf(query.cursor);
-  if (!page.ok) {
-    return page;
+/** The next page of this address, else the start of the next address, else none. */
+function nextOf(at: Cursor, more: boolean, parts: number): object {
+  if (more) {
+    return { nextCursor: encodeCursor({ ...at, page: at.page + 1 }) };
   }
-  const request = pageRequest(ctx, endpoint, [page.value, query.pageSize]);
-  const found = await ctx.http.json(request, listed(endpoint));
-  if (!found.ok) {
-    return found;
-  }
-  const { more, records } = found.value.value;
-  const items = kept(records, query);
-  const next = encodeCursor({ v: 1, page: page.value + 1 });
-  return items.ok
-    ? ok({ items: items.value, ...(more ? { nextCursor: next } : {}) })
-    : items;
+  const part = at.part + 1;
+  return part < parts ? { nextCursor: encodeCursor({ ...START, part }) } : {};
 }
 
-/** The list and the read by id of one address of the account. */
-export function readsOf<V, R extends Kept>(endpoint: Endpoint<V, R>): Reads<R> {
-  return {
-    list: async (ctx, query) => await listPage(ctx, endpoint, query),
-    get: async (ctx, id) => {
-      if (!ID.test(id)) {
-        return err(createError('not_found'));
-      }
-      const request = accountRead(ctx, {
-        path: `${endpoint.path}/${id}`,
-        operation: `${endpoint.type}.get`,
-        query: endpoint.query ?? {},
-      });
-      const found = await ctx.http.json(request, one(endpoint));
-      return found.ok ? recordOf(found.value.value) : found;
-    },
+/** Lists each address to its end, in the order given. */
+export function listOf<R extends Kept>(
+  parts: readonly Part<R>[],
+): Reads<R>['list'] {
+  return async (ctx, query) => {
+    const at = cursorOf(query.cursor);
+    const part = at.ok ? parts[at.value.part] : undefined;
+    if (!at.ok || part === undefined) {
+      return at.ok ? err(createError('cursor_expired')) : at;
+    }
+    const request = part.request(ctx, at.value.page, query.pageSize);
+    const found = await ctx.http.json(request, part.schema);
+    if (!found.ok) {
+      return found;
+    }
+    const { more, records } = found.value.value;
+    const items = kept(records, query);
+    return items.ok
+      ? ok({ items: items.value, ...nextOf(at.value, more, parts.length) })
+      : items;
   };
 }
+
+/** The read by id of one address of the account. */
+export const getOf =
+  <V, R>(endpoint: Endpoint<V, R>) =>
+  async (ctx: CallContext, id: string): Promise<Result<R>> => {
+    if (!ID.test(id)) {
+      return err(createError('not_found'));
+    }
+    const request = accountRead(ctx, {
+      path: `${endpoint.path}/${id}`,
+      operation: `${endpoint.type}.get`,
+      query: endpoint.query ?? {},
+    });
+    const found = await ctx.http.json(request, one(endpoint));
+    return found.ok ? recordOf(found.value.value) : found;
+  };
+
+/** The list and the read by id of one address of the account. */
+export const readsOf = <V, R extends Kept>(
+  endpoint: Endpoint<V, R>,
+): Reads<R> => ({
+  list: listOf([partOf(endpoint)]),
+  get: getOf(endpoint),
+});

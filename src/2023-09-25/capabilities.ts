@@ -39,6 +39,38 @@ export const ACCOUNT = {
   ),
 } as const;
 
+export const CONTACT = {
+  ...READS,
+  fields: readOnly(
+    [
+      'id',
+      'status',
+      'name',
+      'isCustomer',
+      'isVendor',
+      'companyName',
+      'firstName',
+      'lastName',
+      'email',
+      'phone',
+      'website',
+      'taxNumber',
+      'currency',
+      'accountNumber',
+      'addresses',
+      'addresses.kind',
+      'addresses.line1',
+      'addresses.line2',
+      'addresses.city',
+      'addresses.region',
+      'addresses.postalCode',
+      'addresses.country',
+      'addresses.countryCode',
+    ],
+    [...TIMES, 'addresses.line3'],
+  ),
+} as const;
+
 export const ITEM = {
   ...READS,
   fields: readOnly(

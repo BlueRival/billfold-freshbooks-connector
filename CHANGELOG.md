@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.4 - 2026-12-27
+
+- Added: read clients and vendors as contacts.
+
 ## 0.0.3 - 2026-12-27
 
 - Added: read payments made on invoices.

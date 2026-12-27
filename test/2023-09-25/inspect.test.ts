@@ -5,11 +5,16 @@ import { callContext, mockHttp } from '../mock';
 
 describe('what a company lets a connection read', () => {
   it.each([
-    [undefined, ['account', 'item', 'tax_rate', 'invoice', 'payment']],
+    [
+      undefined,
+      ['account', 'contact', 'item', 'tax_rate', 'invoice', 'payment'],
+    ],
     [
       ['user:taxes:read', 'user:reports:read'],
       ['account', 'tax_rate'],
     ],
+    [['user:clients:read'], []],
+    [['user:clients:read', 'user:bill_vendors:read'], ['contact']],
     [['user:profile:read'], []],
   ])('with the scopes %j: %j', async (scopes, types) => {
     const ctx = callContext(mockHttp([]).http);

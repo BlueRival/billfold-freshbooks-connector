@@ -33,7 +33,7 @@ describe('a payment', () => {
     expect(value).toEqual({
       id: '41',
       status: 'posted',
-      contactId: '806',
+      contactId: 'customer:806',
       date: '2026-01-20',
       currency: 'USD',
       amount: 6000,

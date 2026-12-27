@@ -6,6 +6,7 @@ import { adapterOf } from './2023-09-25';
 import { inspect } from './2023-09-25/inspect';
 import { authOf } from './auth';
 import { configFields, readSettings } from './options';
+import { webhooks } from './webhooks';
 
 export const freshbooks: Connector = {
   manifest: {
@@ -23,6 +24,7 @@ export const freshbooks: Connector = {
     return ok({
       auth: authOf(settings.value),
       adapters: [adapter],
+      webhooks,
       inspect: async ctx => await inspect(adapter, ctx),
     });
   },

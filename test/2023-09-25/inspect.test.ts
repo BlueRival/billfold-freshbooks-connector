@@ -26,6 +26,12 @@ describe('what a company lets a connection read', () => {
       ['account', 'tax_rate', 'ledger_line'],
     ],
     [['user:clients:read'], []],
+    [
+      ['clients', 'bill_vendors', 'bills', 'taxes', 'reports'].map(
+        area => `user:${area}:read`,
+      ),
+      ['account', 'contact', 'tax_rate', 'bill', 'ledger_line'],
+    ],
     [['user:clients:read', 'user:bill_vendors:read'], ['contact']],
     [['user:bill_payments:read'], []],
     [['user:profile:read'], []],
@@ -44,6 +50,7 @@ describe('what a company lets a connection read', () => {
     const reports = found.ok ? found.value.capabilities.reports : {};
     expect('trial_balance' in reports).toBe(types.includes('ledger_line'));
     expect('aged_receivables' in reports).toBe(types.includes('invoice'));
+    expect('aged_payables' in reports).toBe(types.includes('bill_payment'));
   });
 
   it.each([

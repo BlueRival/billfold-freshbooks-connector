@@ -6,7 +6,7 @@ accounting systems.
 **It is in work, and it is not on npm yet.** It signs in, and reads the company, the chart of accounts, the items, the tax
 rates, the contacts, the invoices, credit notes and bills with the payments on them, the journal entries, the ledger lines
 and the reports made from them. It writes contacts, items, invoices, credit notes, bills, payments and journal entries.
-The aged payables follow. The work is tracked in
+The work is tracked in
 [BlueRival/billfold#23](https://github.com/BlueRival/billfold/issues/23).
 
 ## Register an app at FreshBooks
@@ -74,6 +74,7 @@ verifier of its own, so give each an address of its own, for example with the ki
   all of these, the line names none.
 - The ledger lines and the reports are in the home currency and hold no document in another currency. FreshBooks keeps the
   books of each currency apart, gives no exchange rate, and leaves them out of its own reports in the same way.
+  `capabilities()` says so with `ledgerCurrencies: 'home_only'`.
 - The trial balance, the balance sheet, the profit and loss and the general ledger are on the accrual basis. The profit
   and loss counts the taxes of bills as an expense, as the trial balance of FreshBooks does; the profit and loss of
   FreshBooks leaves them out.
@@ -84,7 +85,7 @@ verifier of its own, so give each an address of its own, for example with the ki
 - A prepayment and an overpayment are payments, with an id that starts with `credit:`, and what is not used yet is
   unallocated. A payment made from a credit is an allocation of that credit, not a payment.
 - A payment does not say which account the money went into.
-- The aged receivables are refused while an invoice or a credit in another currency is open, since FreshBooks gives no
+- The aged reports are refused while an invoice, a bill or a credit in another currency is open, since FreshBooks gives no
   exchange rate.
 - An account whose category the connector does not know gets the general type of its part of the books.
 

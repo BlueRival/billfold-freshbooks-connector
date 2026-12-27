@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.12 - 2026-12-27
+
+- Added: get the aged payables, and see in `capabilities()` what FreshBooks does not have.
+
 ## 0.0.11 - 2026-12-27
 
 - Added: read the webhooks of FreshBooks with `readWebhook`.

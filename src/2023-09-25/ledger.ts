@@ -40,6 +40,7 @@ import type {
 import { z } from 'zod';
 import { creditId } from './credits';
 import { allEntries } from './journal';
+import { expenseId, incomeId } from './map/bank';
 import { present } from './map/common';
 import { Money, minorIn } from './map/money';
 import type { Minor } from './map/money';
@@ -97,6 +98,14 @@ const SOURCES: Readonly<Record<string, (posting: Posting) => Source>> = {
   bill: ({ billid: id }) => ({ type: 'bill', id }),
   bill_payment: ({ bill_paymentid: id }) => ({ type: 'bill_payment', id }),
   adjustment: () => ({ type: 'journal_entry' }),
+  expense: ({ expenseid: id }) => ({
+    type: 'bank_transaction',
+    id: typeof id === 'number' ? expenseId(id) : id,
+  }),
+  other_income: ({ incomeid: id }) => ({
+    type: 'bank_transaction',
+    id: typeof id === 'number' ? incomeId(id) : id,
+  }),
   // The text is in English, because the report is asked for in English.
   credit: ({ reference, creditid: id }) =>
     reference?.startsWith('Credit Note ') === true

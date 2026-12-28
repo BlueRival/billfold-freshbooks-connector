@@ -1,0 +1,54 @@
+{
+  "source": "https://www.freshbooks.com/api/active_deleted",
+  "operation": "delete",
+  "id": "expense:71",
+  "request": {
+    "expense": {
+      "vis_state": 1
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "expense": {
+            "id": 71,
+            "expenseid": 71,
+            "accountid": null,
+            "account_name": "",
+            "bank_name": "",
+            "transactionid": null,
+            "amount": {
+              "amount": "10.50",
+              "code": "USD"
+            },
+            "categoryid": 12,
+            "clientid": 0,
+            "date": "2026-01-10",
+            "invoiceid": null,
+            "has_receipt": false,
+            "notes": "Paper",
+            "staffid": 1,
+            "status": 0,
+            "taxAmount1": {
+              "amount": "0.50",
+              "code": "USD"
+            },
+            "taxAmount2": null,
+            "taxName1": "GST",
+            "taxName2": null,
+            "taxPercent1": "5",
+            "taxPercent2": null,
+            "updated": "2026-01-10 09:30:00",
+            "vendor": "Sample Vendor One",
+            "vis_state": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -327,28 +327,33 @@ export async function completeOne<V, R>(
   return recordOf(records.ok ? ok(records.value[0]) : records);
 }
 
-/** The list and the read by id of records that need more than their own address. */
-export const completedReadsOf = <V, R extends Kept>(
-  target: Completed<V, R>,
-): Reads<R> => {
-  const own = partOf(target.endpoint);
-  const part: Part<R> = {
+/** Records that need more than their own address, as a part of a list. */
+export function completedPart<V, R extends Kept>({
+  endpoint,
+  complete,
+}: Completed<V, R>): Part<R> {
+  const own = partOf(endpoint);
+  return {
     read: async (ctx, asked) => {
       const found = await own.read(ctx, asked);
       const sources = found.ok ? mapped(found.value.records) : found;
       if (!found.ok || !sources.ok) {
         return found.ok ? err(createError('response_invalid')) : found;
       }
-      const records = await target.complete(ctx, sources.value);
+      const records = await complete(ctx, sources.value);
       return records.ok
         ? ok({ more: found.value.more, records: records.value })
         : records;
     },
-    changedAt: target.endpoint.searches === true ? undefined : updatedAt,
+    changedAt: endpoint.searches === true ? undefined : updatedAt,
   };
-  return {
-    list: listOf([part]),
-    get: async (ctx, id) =>
-      await completeOne(ctx, target, await getOf(target.endpoint)(ctx, id)),
-  };
-};
+}
+
+/** The list and the read by id of records that need more than their own address. */
+export const completedReadsOf = <V, R extends Kept>(
+  target: Completed<V, R>,
+): Reads<R> => ({
+  list: listOf([completedPart(target)]),
+  get: async (ctx, id) =>
+    await completeOne(ctx, target, await getOf(target.endpoint)(ctx, id)),
+});

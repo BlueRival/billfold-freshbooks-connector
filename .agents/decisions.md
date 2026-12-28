@@ -9,7 +9,7 @@
   three are tenant attributes. Refresh token rotates on every refresh and only one is live (`every_refresh`).
 - Contacts: clients (customers) and vendors are separate: `contactRoles: separate`.
 - Objects: clients, items, taxes, invoices, credit notes, payments, bills, bill vendors, bill payments, journal
-  entries where the API allows writes; expenses are out of scope for version 1. Accounts are read from the chart of
+  entries where the API allows writes, expenses and other incomes. Accounts are read from the chart of
   accounts where the API exposes them.
 - Sync: `updated_min` search filter (`best_effort`). Deletes via `vis_state` (deleted) on list with a filter.
 - Reports: native profit and loss, balance sheet, trial balance, general ledger, aging (the aging API is labelled
@@ -143,6 +143,32 @@
   has no filter for days. The connector reads all entries when such a line is there, and only when the connection may
   read them.
 
+## Expenses and other incomes, settled in the test company, 2026-12-28
+
+- Both are bank transactions, with the ids `expense:<id>` and `income:<id>`. An expense below zero gives money back, so it
+  is `received`. New received money is always an other income.
+- Neither names the account of the money. The general ledger does. What an app enters goes through the account with the
+  system name "Petty Cash", in USD, EUR and JPY. This is seen in the test company only, so a read takes the account from
+  the ledger, and only a create relies on it.
+- An expense is posted to the account with the name of its category. An other income is posted to the account with the
+  system name "Sales", for each of its five categories, so the category is not read, and a new one is `other`.
+- `accountid`, `account_name`, `bank_name` and `transactionid` of an expense are for the imported ones. `account_name` is
+  refused without a valid `transactionid` (`errno` 1109).
+- A new expense needs `staffid`: the `userid` of the role of the user in the account, from `users/me`. A wrong one is
+  refused (1004). The list of the staff answers 403.
+- The amount of both holds the tax. A tax is an amount of money, and an expense refuses more than its percent gives (4003).
+  A name and a percent without an amount are no tax. An expense can have two taxes.
+- An amount with three decimals is kept, and the ledger rounds it half away from zero.
+- A change of an expense takes only the fields that change. One of an other income without `date` is refused, and with
+  others left out it can fail with `errno` 500, so the connector sends the whole record.
+- An other income must have a `source`, which can be empty. An amount below zero is refused. Its note is cut to 255
+  characters without an error. The notes of an expense took 70,000.
+- `updated` of an expense, and `created_at` and `updated_at` of an other income, are the time in New York. The list of
+  expenses takes `search[updated_min]`, and the one of other incomes ignores it.
+- `vis_state` 1 deletes both, and `search[vis_state]=1` lists the deleted ones with the time.
+- `status` of an expense is read-only: 0 internal, 1 outstanding, 2 invoiced, 4 recouped. It tells how it is billed to a
+  client, so the connector does not read it.
+
 ## Webhooks, from the page of FreshBooks, 2026-12-26
 
 - The signature covers the form fields as JSON the way Python writes it, not the body. The connector makes that text, and
@@ -166,4 +192,4 @@
 
 
 - Which scope the chart of accounts needs, and whether the sign-in address takes `scope`.
-- The full list of account sub types, and the values of the status of an expense.
+- The full list of account sub types.

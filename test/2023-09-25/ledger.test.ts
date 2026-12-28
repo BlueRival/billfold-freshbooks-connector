@@ -111,9 +111,14 @@ describe('a ledger line', () => {
       'credit:4',
     ],
     [{ entity_type: 'credit' }, 'payment', undefined],
-    [{ entity_type: 'other_income' }, 'other', undefined],
-    [{ entity_type: 'expense', expenseid: 5 }, 'other', undefined],
-    [{ entity_type: 'income', incomeid: 6 }, 'other', undefined],
+    [{ entity_type: 'other_income' }, 'bank_transaction', undefined],
+    [{ entity_type: 'expense', expenseid: 5 }, 'bank_transaction', 'expense:5'],
+    [
+      { entity_type: 'other_income', incomeid: 6 },
+      'bank_transaction',
+      'income:6',
+    ],
+    [{ entity_type: 'transfer' }, 'other', undefined],
   ])('names the record of %j', async (changes, sourceType, sourceId) => {
     const { value } = await list([
       answer({ ...POSTING, billid: null, ...changes }),

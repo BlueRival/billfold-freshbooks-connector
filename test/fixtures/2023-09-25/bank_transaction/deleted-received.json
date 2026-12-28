@@ -1,0 +1,49 @@
+{
+  "source": "https://www.freshbooks.com/api/active_deleted",
+  "operation": "delete",
+  "id": "income:81",
+  "request": {
+    "other_income": {
+      "vis_state": 1
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "other_income": {
+            "incomeid": 81,
+            "amount": {
+              "amount": "21.00",
+              "code": "USD"
+            },
+            "net_paid_amount": {
+              "amount": "21.00",
+              "code": "USD"
+            },
+            "category_name": "other",
+            "created_at": "2026-01-11 09:30:00",
+            "date": "2026-01-11",
+            "note": "Old desk",
+            "payment_type": null,
+            "source": "Till 2",
+            "sourceid": null,
+            "taxes": [
+              {
+                "name": "GST",
+                "amount": "1.00"
+              }
+            ],
+            "updated_at": "2026-01-11 09:45:00",
+            "userid": null,
+            "vis_state": 1
+          }
+        }
+      }
+    }
+  }
+}

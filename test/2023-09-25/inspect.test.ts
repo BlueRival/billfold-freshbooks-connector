@@ -19,6 +19,7 @@ describe('what a company lets a connection read', () => {
         'bill_payment',
         'journal_entry',
         'ledger_line',
+        'bank_transaction',
       ],
     ],
     [
@@ -61,6 +62,11 @@ describe('what a company lets a connection read', () => {
     ['invoice', ['invoices', 'taxes'], ['invoices']],
     ['bill', ['bills', 'taxes', 'reports'], ['bills']],
     ['journal_entry', ['journal_entries'], ['journal_entries']],
+    [
+      'bank_transaction',
+      ['expenses', 'other_income', 'reports', 'bill_vendors', 'taxes'],
+      ['expenses', 'other_income'],
+    ],
     [
       'payment',
       ['clients', 'credit_notes', 'payments', 'taxes'],

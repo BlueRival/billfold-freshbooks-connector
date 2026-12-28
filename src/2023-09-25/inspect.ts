@@ -19,11 +19,21 @@ import { canRead, canWrite } from '../scopes';
 // lines of a bill in the chart of accounts. What a credit was used for is in the payments.
 const CREDITS = ['clients', 'credit_notes', 'payments', 'taxes'] as const;
 
+// An expense and an other income name their accounts only in the ledger, and an expense its vendor by name.
+const BANK = [
+  'expenses',
+  'other_income',
+  'reports',
+  'bill_vendors',
+  'taxes',
+] as const;
+
 // The areas of the scopes that each type needs. A type that is not here is never offered.
 const AREAS = [
   ['account', ['reports']],
   ['bill', ['bills', 'taxes', 'reports']],
   ['bill_payment', ['bill_payments', 'bills']],
+  ['bank_transaction', BANK],
   ['contact', ['clients', 'bill_vendors']],
   ['invoice', ['invoices', 'taxes']],
   ['item', ['billable_items']],
@@ -58,6 +68,7 @@ const WRITTEN: Readonly<Record<string, readonly string[]>> = {
   payment: ['payments', 'credit_notes'],
   bill: ['bills'],
   bill_payment: ['bill_payments'],
+  bank_transaction: ['expenses', 'other_income'],
   journal_entry: ['journal_entries'],
 };
 

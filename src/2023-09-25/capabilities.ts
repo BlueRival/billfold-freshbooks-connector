@@ -293,6 +293,66 @@ export const BILL_PAYMENT = {
   },
 };
 
+// An expense for money that was spent, an other income for money that was received. Each has one line with the whole
+// amount, its tax in it. Neither is made in another account than the one for petty cash, nor moved to one.
+export const BANK_TRANSACTION = {
+  ...CHANGES,
+  createModes: ['posted'] as const,
+  fields: {
+    ...readOnly(
+      [
+        'id',
+        'status',
+        'createdAt',
+        'updatedAt',
+        'subtotal',
+        'taxTotal',
+        'total',
+      ],
+      [
+        'version',
+        'number',
+        'exchangeRate',
+        'lines.id',
+        'lines.description',
+        'lines.quantity',
+        'lines.unitPrice',
+        ...NOT_IN_LINES,
+      ],
+    ),
+    direction: NEW,
+    accountId: NEW,
+    contactId: WRITE,
+    date: { ...WRITE, create: 'required' as const },
+    currency: WRITE,
+    taxMode: {
+      ...WRITE,
+      create: 'required' as const,
+      values: ['inclusive', 'none'],
+    },
+    reference: text(255),
+    memo: WRITE,
+    lines: { ...WRITE, create: 'required' as const, maxItems: 1 },
+    'lines.accountId': { ...WRITE, create: 'required' as const },
+    'lines.amount': { ...WRITE, create: 'required' as const },
+    'lines.taxRateId': WRITE,
+    'lines.taxAmount': { ...WRITE, needs: ['lines.taxRateId'] },
+  },
+  cases: [
+    {
+      when: { direction: 'spent' },
+      fields: { reference: { ...WRITE, create: 'unsupported' as const } },
+    },
+    {
+      when: { direction: 'received' },
+      fields: {
+        contactId: { ...WRITE, create: 'unsupported' as const },
+        memo: text(255),
+      },
+    },
+  ],
+};
+
 export const JOURNAL_ENTRY = {
   ...READS,
   createModes: ['posted'] as const,

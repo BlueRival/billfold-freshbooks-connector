@@ -12,8 +12,7 @@
 
 [Documentation](https://bluerival.com/oss/billfold/freshbooks) | [Change log](https://github.com/BlueRival/billfold-freshbooks-connector/blob/main/CHANGELOG.md)
 
-This is the FreshBooks connector for [Billfold](https://bluerival.com/oss/billfold). It is a test release: see "Known
-gaps". Billfold is not affiliated with or endorsed by FreshBooks.
+This is the FreshBooks connector for [Billfold](https://bluerival.com/oss/billfold). This is its first release: "Known gaps" lists what it does not do yet. Billfold is not affiliated with or endorsed by FreshBooks.
 
 - **One export:** the package gives you `freshbooks`, which you pass to the functions of `@billfold/server`.
 - **Several businesses:** one sign-in reaches every business whose books the user can open.

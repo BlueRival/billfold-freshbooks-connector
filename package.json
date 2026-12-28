@@ -1,13 +1,13 @@
 {
   "name": "@billfold/freshbooks",
-  "version": "0.0.26",
+  "version": "0.0.27",
   "description": "FreshBooks connector for Billfold.",
   "keywords": [
     "accounting",
     "freshbooks",
     "billfold"
   ],
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "BlueRival Software",
   "homepage": "https://bluerival.com/oss/billfold/freshbooks",
   "repository": {
@@ -33,7 +33,8 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "NOTICE"
   ],
   "sideEffects": false,
   "engines": {

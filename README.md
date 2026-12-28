@@ -53,7 +53,7 @@ if (started.ok) {
 1. Sign in to FreshBooks, open the developer page of your account and create an app.
 2. Add your host's sign-in callback URL as a redirect URI.
 3. Add the scopes that the connector asks for: `user:profile:read`, `user:reports:read`, and read, or read and write, for
-   `business`, `clients`, `bill_vendors`, `billable_items`, `invoices`, `credit_notes`, `bills`, `bill_payments`, `payments`, `taxes` and `journal_entries`.
+   `business`, `clients`, `bill_vendors`, `billable_items`, `invoices`, `credit_notes`, `bills`, `bill_payments`, `payments`, `expenses`, `other_income`, `taxes` and `journal_entries`.
 4. Copy the client ID and the client secret.
 
 ## Settings
@@ -66,7 +66,7 @@ if (started.ok) {
 ## Webhooks
 
 FreshBooks sends webhooks for contacts, items, tax rates, invoices, credit notes, payments and bills, and none for bill
-payments, journal entries and accounts. It has no page to turn them on, so the connection does it, for each company:
+payments, bank transactions, journal entries and accounts. It has no page to turn them on, so the connection does it, for each company:
 
 1. Call `connection.webhooks.turnOn({ address })` with an https address of your host, best one for each company.
 2. FreshBooks sends several requests to that address, one for each kind of record. Give each one to `readWebhook`, with the
@@ -109,13 +109,21 @@ Webhooks start after that. `connection.webhooks.turnOff({ address })` stops them
   basis the profit and loss of FreshBooks leaves them out.
 - On the cash basis an invoice, a bill or a credit note counts in the share that was paid or used, on that day. Two things
   differ from the cash basis of FreshBooks: journal entries count, and an invoice paid with a credit note is no income.
-- Lists give what changed since a moment for contacts, items, tax rates, invoices, payments and bills. The list of what was
+- Lists give what changed since a moment for contacts, items, tax rates, invoices, payments, bills and
+  bank transactions. The list of what was
   deleted has all of these but tax rates, and payments of bills.
 - FreshBooks does not say which credit paid an invoice. The connector takes the oldest credit of a client in a currency
   first, so what is left of all credits of a client adds up to what FreshBooks shows.
 - A prepayment and an overpayment are payments, with an id that starts with `credit:`, and what is not used yet is
   unallocated. A payment made from a credit is an allocation of that credit, not a payment.
 - A payment does not say which account the money went into.
+- A bank transaction is an expense, or an other income of FreshBooks. Each has one line with the whole amount, its tax in
+  it. FreshBooks enters a new one in the account "Petty Cash", so another account is refused, and the line of money that is
+  received can only name the account "Sales". The list of accounts has both.
+- FreshBooks gives an expense a name in place of a contact. It is read as the vendor of that name, or as the reference when
+  there is none. An other income has no contact, and its source is the reference.
+- Bank transactions need the scopes for `expenses`, `other_income`, `bill_vendors`, `taxes` and `reports`. A sign-in from
+  before version 0.1.1 lacks the first two: it works as before, and has bank transactions once the user signs in again.
 - The aged reports can be made for today or any day before. Like the other reports, they leave out invoices, bills and
   credits in another currency.
 - An account whose category the connector does not know gets the general type of its part of the books.

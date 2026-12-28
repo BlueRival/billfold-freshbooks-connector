@@ -99,10 +99,13 @@ export async function readExpenseAccounts(
   );
 }
 
-/** The category of each expense account that has one, by the id of the account. */
-export async function readCategories(
-  ctx: CallContext,
-): Promise<Result<ReadonlyMap<string, number>>> {
+interface Pair {
+  readonly category: number;
+  readonly account: string;
+}
+
+/** Each category with its expense account, apart from those that have none. */
+async function readPairs(ctx: CallContext): Promise<Result<readonly Pair[]>> {
   const accounts = await readExpenseAccounts(ctx);
   if (!accounts.ok) {
     return accounts;
@@ -110,12 +113,30 @@ export async function readCategories(
   const found = await allOf(ctx, CATEGORIES, {});
   return found.ok
     ? ok(
-        new Map(
-          found.value.flatMap(({ id, category }) => {
-            const account = accounts.value.get(category);
-            return account === undefined ? [] : [[account, id] as const];
-          }),
-        ),
+        found.value.flatMap(({ id, category }) => {
+          const account = accounts.value.get(category);
+          return account === undefined ? [] : [{ category: id, account }];
+        }),
       )
     : found;
+}
+
+/** The category of each expense account that has one, by the id of the account. */
+export async function readCategories(
+  ctx: CallContext,
+): Promise<Result<ReadonlyMap<string, number>>> {
+  const pairs = await readPairs(ctx);
+  return pairs.ok
+    ? ok(new Map(pairs.value.map(one => [one.account, one.category])))
+    : pairs;
+}
+
+/** The expense account of each category that has one, by the id of the category. */
+export async function readAccountsByCategory(
+  ctx: CallContext,
+): Promise<Result<ReadonlyMap<number, string>>> {
+  const pairs = await readPairs(ctx);
+  return pairs.ok
+    ? ok(new Map(pairs.value.map(one => [one.category, one.account])))
+    : pairs;
 }

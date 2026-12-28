@@ -1,5 +1,13 @@
 # Change log
 
+## 0.1.1 - 2026-12-28
+
+- Bank transactions: expenses and other incomes can be listed, read, made, changed and deleted.
+- Before you update, add the scopes `user:expenses:read`, `user:expenses:write`, `user:other_income:read` and `user:other_income:write` to your app on the developer page of FreshBooks (only the two `read` ones if you only read). New sign-ins ask for them.
+- Earlier sign-ins keep working as before. They have bank transactions after the user signs in again.
+- Ledger lines of expenses and other incomes have the source type `bank_transaction` and its id, where they had `other`.
+- Needs `@billfold/server` 0.1.3 or later.
+
 ## 0.1.0 - 2026-12-28
 
 - First release for use. It needs `@billfold/server` 0.1. Before 1.0.0 a new minor version may change how you use it, and a new revision does not.

@@ -1,0 +1,626 @@
+{
+  "source": "https://www.freshbooks.com/api/expenses",
+  "operation": "update",
+  "id": "expense:71",
+  "input": {
+    "contactId": "vendor:807",
+    "date": "2026-01-12",
+    "currency": "USD",
+    "taxMode": "inclusive",
+    "memo": "January",
+    "lines": [
+      {
+        "accountId": "a1000000-0000-4000-8000-000000000012",
+        "amount": 2200,
+        "taxRateId": "24",
+        "taxAmount": 200,
+        "tracking": []
+      }
+    ]
+  },
+  "request": {
+    "expense": {
+      "date": "2026-01-12",
+      "notes": "January",
+      "vendor": "Sample Vendor Two",
+      "amount": {
+        "amount": "22.00",
+        "code": "USD"
+      },
+      "categoryid": 13,
+      "taxName1": "Sales tax",
+      "taxPercent1": "10",
+      "taxAmount1": {
+        "amount": "2.00",
+        "code": "USD"
+      },
+      "taxName2": null,
+      "taxPercent2": null,
+      "taxAmount2": null
+    }
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "expense": {
+              "id": 71,
+              "expenseid": 71,
+              "accountid": null,
+              "account_name": "",
+              "bank_name": "",
+              "transactionid": null,
+              "amount": {
+                "amount": "10.50",
+                "code": "USD"
+              },
+              "categoryid": 12,
+              "clientid": 0,
+              "date": "2026-01-10",
+              "invoiceid": null,
+              "has_receipt": false,
+              "notes": "Paper",
+              "staffid": 1,
+              "status": 0,
+              "taxAmount1": {
+                "amount": "0.50",
+                "code": "USD"
+              },
+              "taxAmount2": null,
+              "taxName1": "GST",
+              "taxName2": null,
+              "taxPercent1": "5",
+              "taxPercent2": null,
+              "updated": "2026-01-10 09:30:00",
+              "vendor": "Sample Vendor One",
+              "vis_state": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "general_ledger": {
+              "start_date": "2026-01-10",
+              "end_date": "2026-01-10",
+              "currency_code": "USD",
+              "data": [
+                {
+                  "accountid": "a1000000-0000-4000-8000-000000000001",
+                  "account_name": "Petty Cash",
+                  "sub_accounts": [
+                    {
+                      "sub_accountid": "a1000000-0000-4000-8000-000000000001",
+                      "sub_account_name": "Petty Cash",
+                      "account_type": "asset",
+                      "account_sub_type": "Cash & Bank",
+                      "transactions": [
+                        {
+                          "entity_type": "expense",
+                          "reference": "",
+                          "description": "",
+                          "date": "2026-01-10",
+                          "client_name": null,
+                          "expenseid": 71,
+                          "invoiceid": null,
+                          "paymentid": null,
+                          "incomeid": null,
+                          "creditid": null,
+                          "clientid": null,
+                          "billid": null,
+                          "bill_paymentid": null,
+                          "debit": {
+                            "amount": "0.00",
+                            "code": "USD"
+                          },
+                          "credit": {
+                            "amount": "10.50",
+                            "code": "USD"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "accountid": "a1000000-0000-4000-8000-000000000011",
+                  "account_name": "Office Supplies",
+                  "sub_accounts": [
+                    {
+                      "sub_accountid": "a1000000-0000-4000-8000-000000000011",
+                      "sub_account_name": "Office Supplies",
+                      "account_type": "expense",
+                      "account_sub_type": "Operating Expense",
+                      "transactions": [
+                        {
+                          "entity_type": "expense",
+                          "reference": "",
+                          "description": "",
+                          "date": "2026-01-10",
+                          "client_name": null,
+                          "expenseid": 71,
+                          "invoiceid": null,
+                          "paymentid": null,
+                          "incomeid": null,
+                          "creditid": null,
+                          "clientid": null,
+                          "billid": null,
+                          "bill_paymentid": null,
+                          "debit": {
+                            "amount": "10.00",
+                            "code": "USD"
+                          },
+                          "credit": {
+                            "amount": "0.00",
+                            "code": "USD"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "journal_entry_accounts": [
+              {
+                "account_uuid": "a1000000-0000-4000-8000-000000000009",
+                "account_name": "Cash",
+                "account_number": "1000",
+                "account_type": "asset",
+                "account_sub_type": "Cash & Bank",
+                "system_account_name": "Cash",
+                "auto_created": true,
+                "balance": "0.000",
+                "currency_code": null,
+                "state": "active",
+                "sub_accounts": [
+                  {
+                    "account_uuid": "a1000000-0000-4000-8000-000000000001",
+                    "account_name": "Petty Cash",
+                    "account_number": "1000-1",
+                    "account_type": "asset",
+                    "account_sub_type": "Cash & Bank",
+                    "system_account_name": "Petty Cash",
+                    "auto_created": true,
+                    "balance": "0.000",
+                    "currency_code": null,
+                    "state": "active",
+                    "sub_accounts": []
+                  }
+                ]
+              },
+              {
+                "account_uuid": "a1000000-0000-4000-8000-000000000003",
+                "account_name": "Sales",
+                "account_number": "5003",
+                "account_type": "income",
+                "account_sub_type": "Income",
+                "system_account_name": "Sales",
+                "auto_created": true,
+                "balance": "0.000",
+                "currency_code": null,
+                "state": "active",
+                "sub_accounts": []
+              },
+              {
+                "account_uuid": "a1000000-0000-4000-8000-000000000011",
+                "account_name": "Office Supplies",
+                "account_number": "5011",
+                "account_type": "expense",
+                "account_sub_type": "Operating Expense",
+                "system_account_name": null,
+                "auto_created": true,
+                "balance": "0.000",
+                "currency_code": null,
+                "state": "active",
+                "sub_accounts": []
+              },
+              {
+                "account_uuid": "a1000000-0000-4000-8000-000000000012",
+                "account_name": "Rent",
+                "account_number": "5012",
+                "account_type": "expense",
+                "account_sub_type": "Operating Expense",
+                "system_account_name": null,
+                "auto_created": true,
+                "balance": "0.000",
+                "currency_code": null,
+                "state": "active",
+                "sub_accounts": []
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "categories": [
+              {
+                "id": 12,
+                "categoryid": 12,
+                "category": "Office Supplies",
+                "account_uuid": null,
+                "parentid": 11,
+                "is_cogs": false,
+                "vis_state": 0
+              },
+              {
+                "id": 13,
+                "categoryid": 13,
+                "category": "Rent",
+                "account_uuid": null,
+                "parentid": 11,
+                "is_cogs": false,
+                "vis_state": 0
+              }
+            ],
+            "page": 1,
+            "pages": 1,
+            "per_page": 100,
+            "total": 2
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "bill_vendors": [
+              {
+                "vendorid": 806,
+                "vendor_name": "Sample Vendor One",
+                "account_number": null,
+                "primary_contact_first_name": null,
+                "primary_contact_last_name": null,
+                "primary_contact_email": null,
+                "phone": null,
+                "website": null,
+                "street": null,
+                "street2": null,
+                "city": null,
+                "province": null,
+                "postal_code": null,
+                "country": null,
+                "currency_code": "USD",
+                "tax_defaults": [],
+                "created_at": "2026-01-02 14:30:00",
+                "updated_at": "2026-01-02 14:30:00",
+                "vis_state": 0
+              },
+              {
+                "vendorid": 807,
+                "vendor_name": "Sample Vendor Two",
+                "account_number": null,
+                "primary_contact_first_name": null,
+                "primary_contact_last_name": null,
+                "primary_contact_email": null,
+                "phone": null,
+                "website": null,
+                "street": null,
+                "street2": null,
+                "city": null,
+                "province": null,
+                "postal_code": null,
+                "country": null,
+                "currency_code": "USD",
+                "tax_defaults": [],
+                "created_at": "2026-01-02 14:30:00",
+                "updated_at": "2026-01-02 14:30:00",
+                "vis_state": 0
+              }
+            ],
+            "page": 1,
+            "pages": 1,
+            "per_page": 100,
+            "total": 2
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "taxes": [
+              {
+                "id": 23,
+                "taxid": 23,
+                "accounting_systemid": "ACCT1",
+                "updated": "2026-01-02 09:30:00",
+                "name": "GST",
+                "number": null,
+                "amount": "5",
+                "compound": false
+              },
+              {
+                "id": 24,
+                "taxid": 24,
+                "accounting_systemid": "ACCT1",
+                "updated": "2026-01-02 09:30:00",
+                "name": "Sales tax",
+                "number": null,
+                "amount": "10",
+                "compound": false
+              }
+            ],
+            "page": 1,
+            "pages": 1,
+            "per_page": 100,
+            "total": 2
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "taxes": [
+              {
+                "id": 23,
+                "taxid": 23,
+                "accounting_systemid": "ACCT1",
+                "updated": "2026-01-02 09:30:00",
+                "name": "GST",
+                "number": null,
+                "amount": "5",
+                "compound": false
+              },
+              {
+                "id": 24,
+                "taxid": 24,
+                "accounting_systemid": "ACCT1",
+                "updated": "2026-01-02 09:30:00",
+                "name": "Sales tax",
+                "number": null,
+                "amount": "10",
+                "compound": false
+              }
+            ],
+            "page": 1,
+            "pages": 1,
+            "per_page": 100,
+            "total": 2
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "journal_entry_accounts": [
+              {
+                "account_uuid": "a1000000-0000-4000-8000-000000000009",
+                "account_name": "Cash",
+                "account_number": "1000",
+                "account_type": "asset",
+                "account_sub_type": "Cash & Bank",
+                "system_account_name": "Cash",
+                "auto_created": true,
+                "balance": "0.000",
+                "currency_code": null,
+                "state": "active",
+                "sub_accounts": [
+                  {
+                    "account_uuid": "a1000000-0000-4000-8000-000000000001",
+                    "account_name": "Petty Cash",
+                    "account_number": "1000-1",
+                    "account_type": "asset",
+                    "account_sub_type": "Cash & Bank",
+                    "system_account_name": "Petty Cash",
+                    "auto_created": true,
+                    "balance": "0.000",
+                    "currency_code": null,
+                    "state": "active",
+                    "sub_accounts": []
+                  }
+                ]
+              },
+              {
+                "account_uuid": "a1000000-0000-4000-8000-000000000003",
+                "account_name": "Sales",
+                "account_number": "5003",
+                "account_type": "income",
+                "account_sub_type": "Income",
+                "system_account_name": "Sales",
+                "auto_created": true,
+                "balance": "0.000",
+                "currency_code": null,
+                "state": "active",
+                "sub_accounts": []
+              },
+              {
+                "account_uuid": "a1000000-0000-4000-8000-000000000011",
+                "account_name": "Office Supplies",
+                "account_number": "5011",
+                "account_type": "expense",
+                "account_sub_type": "Operating Expense",
+                "system_account_name": null,
+                "auto_created": true,
+                "balance": "0.000",
+                "currency_code": null,
+                "state": "active",
+                "sub_accounts": []
+              },
+              {
+                "account_uuid": "a1000000-0000-4000-8000-000000000012",
+                "account_name": "Rent",
+                "account_number": "5012",
+                "account_type": "expense",
+                "account_sub_type": "Operating Expense",
+                "system_account_name": null,
+                "auto_created": true,
+                "balance": "0.000",
+                "currency_code": null,
+                "state": "active",
+                "sub_accounts": []
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "categories": [
+              {
+                "id": 12,
+                "categoryid": 12,
+                "category": "Office Supplies",
+                "account_uuid": null,
+                "parentid": 11,
+                "is_cogs": false,
+                "vis_state": 0
+              },
+              {
+                "id": 13,
+                "categoryid": 13,
+                "category": "Rent",
+                "account_uuid": null,
+                "parentid": 11,
+                "is_cogs": false,
+                "vis_state": 0
+              }
+            ],
+            "page": 1,
+            "pages": 1,
+            "per_page": 100,
+            "total": 2
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "response": {
+          "result": {
+            "bill_vendor": {
+              "vendorid": 807,
+              "vendor_name": "Sample Vendor Two",
+              "account_number": null,
+              "primary_contact_first_name": null,
+              "primary_contact_last_name": null,
+              "primary_contact_email": null,
+              "phone": null,
+              "website": null,
+              "street": null,
+              "street2": null,
+              "city": null,
+              "province": null,
+              "postal_code": null,
+              "country": null,
+              "currency_code": "USD",
+              "tax_defaults": [],
+              "created_at": "2026-01-02 14:30:00",
+              "updated_at": "2026-01-02 14:30:00",
+              "vis_state": 0
+            }
+          }
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "expense": {
+            "id": 71,
+            "expenseid": 71,
+            "accountid": null,
+            "account_name": "",
+            "bank_name": "",
+            "transactionid": null,
+            "amount": {
+              "amount": "22.00",
+              "code": "USD"
+            },
+            "categoryid": 13,
+            "clientid": 0,
+            "date": "2026-01-12",
+            "invoiceid": null,
+            "has_receipt": false,
+            "notes": "January",
+            "staffid": 1,
+            "status": 0,
+            "taxAmount1": {
+              "amount": "2.00",
+              "code": "USD"
+            },
+            "taxAmount2": null,
+            "taxName1": "Sales tax",
+            "taxName2": null,
+            "taxPercent1": "10",
+            "taxPercent2": null,
+            "updated": "2026-01-10 09:30:00",
+            "vendor": "Sample Vendor Two",
+            "vis_state": 0
+          }
+        }
+      }
+    }
+  }
+}

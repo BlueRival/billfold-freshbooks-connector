@@ -8,6 +8,7 @@ import type { Adapter } from '@billfold/server/connector';
 import { accounts } from './account';
 import {
   ACCOUNT,
+  BANK_TRANSACTION,
   BILL,
   BILL_PAYMENT,
   CONTACT,
@@ -19,6 +20,7 @@ import {
   PAYMENT,
   TAX_RATE,
 } from './capabilities';
+import { bankTransactions } from './bank';
 import { bills } from './bill';
 import { billPayments } from './bill-payment';
 import { classify } from './classify';
@@ -48,6 +50,7 @@ const CAPABILITIES: Adapter['capabilities'] = {
   absent: ['vendor_credit', 'refund', 'vendor_refund'],
   objects: {
     account: ACCOUNT,
+    bank_transaction: BANK_TRANSACTION,
     bill: BILL,
     bill_payment: BILL_PAYMENT,
     contact: CONTACT,
@@ -82,6 +85,7 @@ export const adapterOf = (): Adapter => ({
   company,
   objects: {
     account: accounts,
+    bank_transaction: bankTransactions,
     bill: bills,
     bill_payment: billPayments,
     contact: contacts,

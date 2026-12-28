@@ -16,6 +16,8 @@ const AREAS = [
   'credit_notes',
   'bills',
   'bill_payments',
+  'expenses',
+  'other_income',
   'payments',
   'taxes',
   'journal_entries',

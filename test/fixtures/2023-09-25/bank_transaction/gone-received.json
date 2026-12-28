@@ -1,0 +1,48 @@
+{
+  "source": "https://www.freshbooks.com/api/active_deleted",
+  "operation": "list_deleted",
+  "input": {
+    "since": "2026-01-15T00:00:00Z",
+    "cursor": "eyJjb25uZWN0b3JJZCI6ImZyZXNoYm9va3MiLCJhZGFwdGVySWQiOiIyMDIzLTA5LTI1IiwiY3Vyc29yIjoiZXlKMklqb3hMQ0p3WVhKMElqb3hMQ0p3WVdkbElqb3hmUSJ9"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "result": {
+          "other_income": [
+            {
+              "incomeid": 79,
+              "amount": {
+                "amount": "21.00",
+                "code": "USD"
+              },
+              "net_paid_amount": {
+                "amount": "21.00",
+                "code": "USD"
+              },
+              "category_name": "other",
+              "created_at": "2026-01-11 09:30:00",
+              "date": "2026-01-11",
+              "note": "",
+              "payment_type": null,
+              "source": "",
+              "sourceid": null,
+              "taxes": [],
+              "updated_at": "2026-01-20 09:30:00",
+              "userid": null,
+              "vis_state": 1
+            }
+          ],
+          "page": 1,
+          "pages": 1,
+          "per_page": 100,
+          "total": 1
+        }
+      }
+    }
+  }
+}

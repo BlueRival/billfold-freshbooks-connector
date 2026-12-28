@@ -30,7 +30,7 @@ import type { Body } from './map/body';
 import { contactBody } from './map/contact-body';
 import type { Role } from './map/contact-body';
 import { NewYorkTime, UtcTime } from './map/times';
-import { getOf, listOf, partOf, updatedAt } from './reads';
+import { allOf, getOf, listOf, partOf, updatedAt } from './reads';
 import type { Endpoint } from './reads';
 import { changeOne, createOne } from './writes';
 
@@ -224,6 +224,25 @@ function partsOf(id: string) {
 }
 
 const GETS = { customer: getOf(CLIENTS), vendor: getOf(VENDORS) } as const;
+
+/** The unified id of the vendor of each name. No two vendors have the same (errno 31002). */
+export async function readVendorIds(
+  ctx: CallContext,
+): Promise<Result<ReadonlyMap<string, string>>> {
+  const vendors = await allOf(ctx, VENDORS, {});
+  return vendors.ok
+    ? ok(new Map(vendors.value.map(({ id, name }) => [name, id])))
+    : vendors;
+}
+
+/** The name of the vendor with this number. */
+export async function readVendorName(
+  ctx: CallContext,
+  number: string,
+): Promise<Result<string>> {
+  const vendor = await GETS.vendor(ctx, number);
+  return vendor.ok ? ok(vendor.value.name) : vendor;
+}
 
 const unsupported = (issues: ReturnType<typeof contactBody>['issues']) =>
   err(createError('unsupported', { issues }));
